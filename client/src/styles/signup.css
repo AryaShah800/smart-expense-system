@@ -30,7 +30,7 @@
 }
 
 .error-text {
-  color: red;
+  color: var(--expense);
   margin-bottom: 10px;
   text-align: center;
 }
