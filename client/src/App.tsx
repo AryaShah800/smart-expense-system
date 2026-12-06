@@ -15,6 +15,8 @@ const Groups = lazy(() => import("./pages/Groups"));
 const GroupDetails = lazy(() => import("./pages/GroupDetails"));
 const Budgets = lazy(() => import("./pages/Budgets"));
 const Settings = lazy(() => import("./pages/Settings"));
+// Dev-only preview of the motion primitives; the DEV guard keeps it out of production builds.
+const UiPlayground = import.meta.env.DEV ? lazy(() => import("./pages/UiPlayground")) : null;
 const Recurring = lazy(() => import("./pages/Recurring"));
 
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -70,6 +72,7 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             {import.meta.env.DEV && <Route path="/sentry-test" element={<SentryTest />} />}
+            {UiPlayground && <Route path="/ui-playground" element={<UiPlayground />} />}
 
             {/* Protected Layout */}
             <Route

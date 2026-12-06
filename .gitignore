@@ -15,3 +15,6 @@ build/
 # Logs
 *.log
 backend/stress-results.json
+
+# UI screenshot captures (large binaries; regenerate with e2e/visual)
+ui-screenshots/
