@@ -1,28 +1,21 @@
 import { useState, type FormEvent } from "react";
+import { AnimatePresence } from "motion/react";
 import api, { apiErrorMessage } from "../api/axios";
-import { populated, type Frequency, type RecurringTransaction, type TransactionType } from "../types/models";
+import type { RecurringTransaction, TransactionType } from "../types/models";
 import { useCategories, useInvalidateMoneyData, useRecurring } from "../hooks/queries";
 import { loadErrorText, toLoadError } from "../store/loadError";
 import { useAuth } from "../hooks/useAuth";
-import formatCurrency from "../utils/currencyFormatter";
 import Modal from "../components/Modal";
-import CategoryIcon from "../components/CategoryIcon";
 import toast from "react-hot-toast";
 import DataErrorState from "../components/DataErrorState";
+import RecurringSummary from "../components/recurring/RecurringSummary";
+import RecurringCard from "../components/recurring/RecurringCard";
+import RecurringForm, { type RecurringFormState } from "../components/recurring/RecurringForm";
+import SegmentedTabs from "../components/ui/SegmentedTabs";
+import { PressableButton } from "../components/ui/Pressable";
 import "../styles/recurring.css";
-import { Repeat, CalendarClock, Trash2, X } from "lucide-react";
+import { Repeat, X } from "lucide-react";
 import { todayLocal } from "../utils/localDate";
-
-
-interface RecurringForm {
-  description: string;
-  amount: string;
-  type: TransactionType;
-  categoryId: string;
-  frequency: Frequency;
-  startDate: string;
-  createInitialTransaction: boolean;
-}
 
 export default function Recurring() {
   const { user } = useAuth();
@@ -51,7 +44,7 @@ export default function Recurring() {
   const [syncing, setSyncing] = useState(false);
 
   // Form state
-  const [form, setForm] = useState<RecurringForm>({
+  const [form, setForm] = useState<RecurringFormState>({
     description: "",
     amount: "",
     type: "expense",
@@ -162,40 +155,18 @@ export default function Recurring() {
     }
   };
 
-  // Helper for due date badge
-  const getDueBadge = (dueDateStr: string | undefined) => {
-    if (!dueDateStr) return null;
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const due = new Date(dueDateStr);
-    due.setHours(0, 0, 0, 0);
-
-    const diffDays = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-
-    if (diffDays < 0) {
-      return { text: "Due today (processing)", class: "due-urgent" };
-    }
-    if (diffDays === 0) {
-      return { text: "Due today", class: "due-urgent" };
-    }
-    if (diffDays === 1) {
-      return { text: "Due tomorrow", class: "due-soon" };
-    }
-    if (diffDays <= 7) {
-      return { text: `Due in ${diffDays} days`, class: "due-soon" };
-    }
-    return {
-      text: due.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      class: "due-normal",
-    };
-  };
-
   const filteredItems = recurringList.filter((r) => {
     if (filterType === "all") return true;
     return r.type === filterType;
   });
 
   const availableCategories = categories.filter((c) => c.type === form.type);
+  const expenseCount = recurringList.filter((r) => r.type === "expense").length;
+  const filterOptions = [
+    { value: "all" as const, label: `All (${recurringList.length})` },
+    { value: "expense" as const, label: `Bills & Subs (${expenseCount})` },
+    { value: "income" as const, label: `Income (${recurringList.length - expenseCount})` },
+  ];
 
   if (loading) return <p className="recurring-loading">Loading recurring commitments...</p>;
   if (error) {
@@ -220,78 +191,38 @@ export default function Recurring() {
         </div>
 
         <div className="recurring-header-actions">
-          <button
-            type="button"
+          <PressableButton
             className="btn-recurring-sync"
             onClick={handleProcessDue}
             disabled={syncing}
             title="Scan & execute due recurring items"
           >
             {syncing ? "Checking..." : "Sync due"}
-          </button>
-          <button
-            type="button"
-            className="btn-new-recurring"
-            onClick={() => setIsModalOpen(true)}
-          >
+          </PressableButton>
+          <PressableButton className="btn-new-recurring" onClick={() => setIsModalOpen(true)}>
             + Add Schedule
-          </button>
+          </PressableButton>
         </div>
       </div>
 
-      {/* COMMITMENTS SUMMARY CARDS */}
-      <div className="recurring-summary-grid">
-        <div className="recurring-summary-card">
-          <span className="summary-label">Monthly Commitments</span>
-          <strong className="summary-value expense">
-            {formatCurrency(summary.monthlyRecurringExpense, user?.currency)}
-          </strong>
-          <span className="summary-subtext">Estimated monthly outflows</span>
-        </div>
+      <RecurringSummary
+        monthlyExpense={summary.monthlyRecurringExpense}
+        monthlyIncome={summary.monthlyRecurringIncome}
+        activeCount={summary.activeCount}
+        pausedCount={recurringList.length - summary.activeCount}
+        currency={user?.currency}
+      />
 
-        <div className="recurring-summary-card">
-          <span className="summary-label">Monthly Recurring Inflow</span>
-          <strong className="summary-value income">
-            {formatCurrency(summary.monthlyRecurringIncome, user?.currency)}
-          </strong>
-          <span className="summary-subtext">Scheduled salaries & deposits</span>
-        </div>
-
-        <div className="recurring-summary-card">
-          <span className="summary-label">Active Subscriptions</span>
-          <strong className="summary-value count">
-            {summary.activeCount} active
-          </strong>
-          <span className="summary-subtext">
-            {recurringList.length - summary.activeCount} paused
-          </span>
-        </div>
-      </div>
-
-      {/* FILTER TABS */}
-      <div className="recurring-filter-tabs">
-        <button
-          type="button"
-          className={`rec-tab ${filterType === "all" ? "active" : ""}`}
-          onClick={() => setFilterType("all")}
-        >
-          All ({recurringList.length})
-        </button>
-        <button
-          type="button"
-          className={`rec-tab ${filterType === "expense" ? "active expense" : ""}`}
-          onClick={() => setFilterType("expense")}
-        >
-          Bills & Subs ({recurringList.filter((r) => r.type === "expense").length})
-        </button>
-        <button
-          type="button"
-          className={`rec-tab ${filterType === "income" ? "active income" : ""}`}
-          onClick={() => setFilterType("income")}
-        >
-          Income ({recurringList.filter((r) => r.type === "income").length})
-        </button>
-      </div>
+      {/* FILTER TABS: one pill glides and takes the type's tint */}
+      <SegmentedTabs
+        ariaLabel="Filter schedules"
+        layoutId="recurring-filter-pill"
+        value={filterType}
+        onChange={setFilterType}
+        options={filterOptions}
+        className={`recurring-filter-tabs is-${filterType}`}
+        tabClassName="rec-tab"
+      />
 
       {/* RECURRING LIST */}
       {filteredItems.length === 0 ? (
@@ -302,237 +233,64 @@ export default function Recurring() {
             Track your subscriptions (Netflix, Spotify, Gym) and recurring bills (Rent, Utilities, SIP)
             so you never miss a payment.
           </p>
-          <button
-            type="button"
-            className="btn-new-recurring"
-            onClick={() => setIsModalOpen(true)}
-          >
+          <PressableButton className="btn-new-recurring" onClick={() => setIsModalOpen(true)}>
             + Create Your First Schedule
-          </button>
+          </PressableButton>
         </div>
       ) : (
         <div className="recurring-list-grid">
-          {filteredItems.map((item) => {
-            const dueInfo = getDueBadge(item.nextDueDate);
-            const icon = <CategoryIcon category={item.categoryId} type={item.type} />;
-
-            return (
-              <div
+          {/* popLayout: leaving cards are taken out of flow at once, so the rest glide over */}
+          <AnimatePresence mode="popLayout">
+            {filteredItems.map((item, index) => (
+              <RecurringCard
                 key={item._id}
-                className={`recurring-card ${item.status === "paused" ? "paused" : ""}`}
-              >
-                <div className="rec-card-header">
-                  <div className="rec-card-icon-title">
-                    <div className={`rec-icon ${item.type}`}>{icon}</div>
-                    <div>
-                      <h3 className="rec-title">{item.description}</h3>
-                      <span className="rec-category">
-                        {populated(item.categoryId)?.name || "General"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="rec-status-toggle">
-                    <button
-                      type="button"
-                      className={`btn-status-toggle ${item.status}`}
-                      onClick={() => handleToggleStatus(item)}
-                      title={item.status === "active" ? "Click to Pause" : "Click to Resume"}
-                    >
-                      {item.status === "active" ? "Active" : "Paused"}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="rec-card-middle">
-                  <div className="rec-frequency-badge">
-                    <span><Repeat size={13} aria-hidden="true" /> {item.frequency}</span>
-                  </div>
-                  {dueInfo && item.status === "active" && (
-                    <span className={`rec-due-badge ${dueInfo.class}`}>
-                      <CalendarClock size={13} aria-hidden="true" /> {dueInfo.text}
-                    </span>
-                  )}
-                </div>
-
-                <div className="rec-card-footer">
-                  <div className="rec-amount-wrapper">
-                    <span className={`rec-amount ${item.type}`}>
-                      {item.type === "expense" ? "-" : "+"}
-                      {formatCurrency(item.amount, user?.currency)}
-                    </span>
-                    <span className="rec-period-label">/{item.frequency}</span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="btn-delete-rec"
-                    onClick={() => handleDelete(item._id)}
-                    title="Remove recurring schedule"
-                    aria-label="Delete schedule"
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
+                item={item}
+                index={index}
+                currency={user?.currency}
+                onToggleStatus={handleToggleStatus}
+                onDelete={handleDelete}
+              />
+            ))}
+          </AnimatePresence>
         </div>
       )}
 
       {/* CREATE MODAL */}
-      {isModalOpen && (
-        <Modal
-          isOpen
-          onClose={() => setIsModalOpen(false)}
-          title="Create Recurring Schedule"
-          className="modal recurring-modal"
-          bodyClassName=""
-          renderHeader={(titleId, title) => (
-            <div className="modal-header">
-              <h3 id={titleId}>{title}</h3>
-              <button
-                type="button"
-                className="btn-close"
-                onClick={() => setIsModalOpen(false)}
-                aria-label="Close"
-              >
-                <X size={14} aria-hidden="true" />
-              </button>
-            </div>
-          )}
-        >
-          <form onSubmit={handleSubmit} className="recurring-form">
-            {/* TYPE SWITCH */}
-            <div className="rec-type-selector">
-              <button
-                type="button"
-                className={`type-btn ${form.type === "expense" ? "active expense" : ""}`}
-                onClick={() => setForm({ ...form, type: "expense", categoryId: "" })}
-              >
-                Expense / Bill
-              </button>
-              <button
-                type="button"
-                className={`type-btn ${form.type === "income" ? "active income" : ""}`}
-                onClick={() => setForm({ ...form, type: "income", categoryId: "" })}
-              >
-                Income / Deposit
-              </button>
-            </div>
-
-            {/* TITLE */}
-            <div className="form-group">
-              <label htmlFor="recurring-description-name">Description / Name</label>
-              <input
-                id="recurring-description-name"
-                type="text"
-                className="modal-input"
-                placeholder="e.g. Netflix, Apartment Rent, Gym"
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-                required
-              />
-            </div>
-
-            {/* AMOUNT & FREQUENCY */}
-            <div className="form-row-2">
-              <div className="form-group">
-                <label htmlFor="recurring-amount">Amount</label>
-                <input
-                  id="recurring-amount"
-                  type="number"
-                  className="modal-input"
-                  placeholder="0.00"
-                  min="0.01"
-                  step="0.01"
-                  value={form.amount}
-                  onKeyDown={(e) => ["-", "+", "e", "E"].includes(e.key) && e.preventDefault()}
-                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                  required
-                />
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="recurring-frequency">Frequency</label>
-                <select
-                  id="recurring-frequency"
-                  className="modal-select"
-                  value={form.frequency}
-                  onChange={(e) => setForm({ ...form, frequency: e.target.value as Frequency })}
+      {/* AnimatePresence keeps the modal mounted while it animates out */}
+      <AnimatePresence>
+        {isModalOpen && (
+          <Modal
+            key="Modal"
+            isOpen
+            onClose={() => setIsModalOpen(false)}
+            title="Create Recurring Schedule"
+            className="modal recurring-modal"
+            bodyClassName=""
+            renderHeader={(titleId, title) => (
+              <div className="modal-header">
+                <h3 id={titleId}>{title}</h3>
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={() => setIsModalOpen(false)}
+                  aria-label="Close"
                 >
-                  <option value="monthly">Monthly</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="daily">Daily</option>
-                  <option value="yearly">Yearly</option>
-                </select>
+                  <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                </button>
               </div>
-            </div>
-
-            {/* CATEGORY & START DATE */}
-            <div className="form-row-2">
-              <div className="form-group">
-                <label htmlFor="recurring-category">Category</label>
-                <select
-                  id="recurring-category"
-                  className="modal-select"
-                  value={form.categoryId}
-                  onChange={(e) => setForm({ ...form, categoryId: e.target.value })}
-                  required
-                >
-                  <option value="">Select Category</option>
-                  {availableCategories.map((c) => (
-                    <option key={c._id} value={c._id}>
-                      {c.icon} {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="recurring-start-date">Start Date</label>
-                <input
-                  id="recurring-start-date"
-                  type="date"
-                  className="modal-input"
-                  value={form.startDate}
-                  onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* RECORD INITIAL TRANSACTION CHECKBOX */}
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={form.createInitialTransaction}
-                onChange={(e) =>
-                  setForm({ ...form, createInitialTransaction: e.target.checked })
-                }
-              />
-              <span>Record first payment transaction immediately</span>
-            </label>
-
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="modal-btn secondary"
-                onClick={() => setIsModalOpen(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="modal-btn primary"
-                disabled={submitting}
-              >
-                {submitting ? "Saving..." : "Start Schedule"}
-              </button>
-            </div>
-          </form>
-        </Modal>
-      )}
+            )}
+          >
+            <RecurringForm
+              form={form}
+              onChange={setForm}
+              categories={availableCategories}
+              submitting={submitting}
+              onSubmit={handleSubmit}
+              onCancel={() => setIsModalOpen(false)}
+            />
+          </Modal>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

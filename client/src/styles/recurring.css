@@ -45,7 +45,7 @@
   font-size: max(12px, 0.85rem);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out;
 }
 
 .btn-recurring-sync:hover {
@@ -54,20 +54,19 @@
 
 .btn-new-recurring {
   background: var(--primary, var(--primary));
-  color: #ffffff;
+  color: var(--on-primary);
   border: none;
   padding: 8px 16px;
   border-radius: 10px;
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(31, 107, 82, 0.25);
-  transition: all 0.2s;
+  box-shadow: none;
+  transition: opacity 0.15s ease-out;
 }
 
 .btn-new-recurring:hover {
   opacity: 0.95;
-  transform: translateY(-1px);
 }
 
 /* Summary Grid */
@@ -85,7 +84,7 @@
   padding: 16px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  box-shadow: var(--shadow-xs);
 }
 
 .recurring-summary-card .summary-label {
@@ -119,42 +118,58 @@
 }
 
 /* Tabs */
-.recurring-filter-tabs {
+.segmented.recurring-filter-tabs {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   margin-bottom: 16px;
-  background: var(--card, #ffffff);
+  background: var(--surface-sunken);
   padding: 4px;
   border-radius: 12px;
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--border);
   width: fit-content;
+  max-width: 100%;
 }
 
 .rec-tab {
+  position: relative;
   background: transparent;
   border: none;
   padding: 6px 14px;
   border-radius: 8px;
+  font: inherit;
   font-size: max(12px, 0.82rem);
   font-weight: 600;
-  color: var(--muted, #64748b);
+  color: var(--muted);
   cursor: pointer;
-  transition: all 0.2s;
+  white-space: nowrap;
+  transition: color 0.15s ease-out;
 }
 
-.rec-tab.active {
-  background: var(--bg, #f1f5f9);
-  color: var(--text, #0f172a);
+.rec-tab:hover { color: var(--text); }
+
+.rec-tab:focus-visible,
+.rec-type-selector .type-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
-.rec-tab.active.expense {
-  background: rgba(239, 68, 68, 0.1);
-  color: #dc2626;
-}
+.rec-tab.active { color: var(--text); }
+.recurring-filter-tabs.is-expense .rec-tab.active { color: var(--expense); }
+.recurring-filter-tabs.is-income .rec-tab.active { color: var(--income); }
 
-.rec-tab.active.income {
-  background: rgba(16, 185, 129, 0.1);
-  color: #059669;
+.recurring-filter-tabs .segmented-pill {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.25s ease-out, border-color 0.25s ease-out;
+}
+.recurring-filter-tabs.is-expense .segmented-pill {
+  background: color-mix(in srgb, var(--expense) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--expense) 25%, transparent);
+}
+.recurring-filter-tabs.is-income .segmented-pill {
+  background: color-mix(in srgb, var(--income) 10%, var(--card));
+  border-color: color-mix(in srgb, var(--income) 25%, transparent);
 }
 
 /* Recurring Cards Grid */
@@ -172,13 +187,13 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease-out;
 }
 
+/* The card itself isn't clickable, so hover only sharpens its edge. */
 .recurring-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
+  border-color: var(--border-strong);
 }
 
 /* Paused is shown with a dashed border and a badge rather than by fading the text, which fails contrast. */
@@ -211,12 +226,12 @@
 }
 
 .rec-icon.expense {
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--expense) 10%, transparent);
   color: var(--danger);
 }
 
 .rec-icon.income {
-  background: rgba(16, 185, 129, 0.1);
+  background: color-mix(in srgb, var(--income) 10%, transparent);
   color: var(--success);
 }
 
@@ -244,13 +259,13 @@
 }
 
 .btn-status-toggle.active {
-  background: rgba(16, 185, 129, 0.15);
-  color: #047857;
+  background: var(--income-soft);
+  color: var(--income);
 }
 
 .btn-status-toggle.paused {
-  background: rgba(148, 163, 184, 0.2);
-  color: #475569;
+  background: var(--surface-sunken);
+  color: var(--text-secondary);
 }
 
 .rec-card-middle {
@@ -279,18 +294,18 @@
 }
 
 .rec-due-badge.due-urgent {
-  background: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
+  background: color-mix(in srgb, var(--expense) 15%, transparent);
+  color: var(--expense);
   font-weight: 700;
 }
 
 .rec-due-badge.due-soon {
-  background: rgba(245, 158, 11, 0.15);
-  color: #b45309;
+  background: color-mix(in srgb, var(--warn) 15%, transparent);
+  color: var(--warn);
 }
 
 .rec-due-badge.due-normal {
-  background: rgba(31, 107, 82, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary);
 }
 
@@ -334,12 +349,12 @@
   padding: 4px;
   border-radius: 6px;
   opacity: 0.7;
-  transition: opacity 0.2s, background 0.2s;
+  transition: opacity 0.15s ease-out, background-color 0.15s ease-out;
 }
 
 .btn-delete-rec:hover {
   opacity: 1;
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--expense) 10%, transparent);
 }
 
 /* Empty State */
@@ -375,36 +390,50 @@
   max-width: 480px;
 }
 
-.rec-type-selector {
+.segmented.rec-type-selector {
   display: flex;
-  gap: 8px;
+  gap: 4px;
   margin-bottom: 16px;
+  padding: 4px;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 
 .rec-type-selector .type-btn {
+  position: relative;
   flex: 1;
   padding: 8px;
-  border: 1px solid var(--border, #cbd5e1);
-  background: var(--card, #ffffff);
-  border-radius: 10px;
+  border: none;
+  background: transparent;
+  border-radius: 9px;
+  font: inherit;
   font-weight: 700;
   font-size: max(12px, 0.85rem);
   cursor: pointer;
-  transition: all 0.2s;
-  color: var(--text, #0f172a);
+  transition: color 0.15s ease-out;
+  color: var(--muted);
 }
 
-.rec-type-selector .type-btn.active.expense {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: #ef4444;
-  color: #dc2626;
+.rec-type-selector .type-btn:hover { color: var(--text); }
+
+.rec-type-selector .segmented-pill {
+  border: 1px solid transparent;
+  box-shadow: none;
+  transition: background-color 0.25s ease-out, border-color 0.25s ease-out;
+}
+.rec-type-selector.is-expense .segmented-pill {
+  background: color-mix(in srgb, var(--expense) 15%, var(--card));
+  border-color: var(--expense);
+}
+.rec-type-selector.is-income .segmented-pill {
+  background: color-mix(in srgb, var(--income) 15%, var(--card));
+  border-color: var(--income);
 }
 
-.rec-type-selector .type-btn.active.income {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: #10b981;
-  color: #059669;
-}
+.rec-type-selector .type-btn.active.expense { color: var(--expense); }
+
+.rec-type-selector .type-btn.active.income { color: var(--income); }
 
 .form-row-2 {
   display: grid;
