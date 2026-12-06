@@ -1,27 +1,30 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { motion } from "motion/react";
 import { useAuth } from "../hooks/useAuth";
-import formatCurrency from "../utils/currencyFormatter";
-import CategoryIcon from "../components/CategoryIcon";
-import { populated } from "../types/models";
 import { useIsDesktop } from "../hooks/useMediaQuery";
 import { useTransactions, useBudgetStatus, useInsights } from "../hooks/queries";
 import { toLoadError, loadErrorText } from "../store/loadError";
 import { useSlowLoad } from "../hooks/useSlowLoad";
 import { exportTransactionsPdf } from "../utils/exportPdf";
+import { fadeUpItem, staggerContainer } from "../lib/motion";
 
+import DashboardHeader from "../components/dashboard/DashboardHeader";
+import DateRangeSelect from "../components/dashboard/DateRangeSelect";
+import { rangePhrase } from "../components/dashboard/dateRange";
 import SummaryCards from "../components/dashboard/SummaryCards";
+import { MobileQuickActions, MobileSummary } from "../components/dashboard/MobileSummary";
 import Notifications from "../components/dashboard/Notifications";
-import IncomeExpenseBar from "../components/charts/IncomeExpenseBar";
-import ExpenseCategoryDonut from "../components/charts/ExpenseCategoryDonut";
-import CashFlowLine from "../components/charts/CashFlowLine";
+import ChartsPanel from "../components/dashboard/ChartsPanel";
+import RecentActivity from "../components/dashboard/RecentActivity";
+import EmptyDashboard from "../components/dashboard/EmptyDashboard";
 import BudgetOverview from "../components/dashboard/BudgetOverview";
 import DataErrorState from "../components/DataErrorState";
 import ActionableInsights from "../components/dashboard/ActionableInsights";
+import { PressableButton } from "../components/ui/Pressable";
 
 import "../styles/dashboard.css";
 import "../styles/responsive.css";
-import { Download, BarChart3, Repeat } from "lucide-react";
+import { Download } from "lucide-react";
 
 /** Time-of-day greeting using the first name, no emoji. */
 function greeting(username?: string): string {
@@ -159,260 +162,89 @@ function Dashboard() {
     );
   }
 
-  return (
-    <>
-      {/* ========== DESKTOP LAYOUT ========== */}
-      {isDesktop && (
+  const insightsPanel = (
+    <ActionableInsights insights={insights} onRefresh={refreshInsights} loading={insightsQuery.isFetching} />
+  );
+
+  // Only one layout is mounted (see isDesktop above).
+  if (isDesktop) {
+    return (
       <div className="dashboard-page show-from-md-block">
-        {/* HEADER */}
-        <div className="dashboard-header-row">
-          <div className="welcome-section">
-            <h1>{greeting(user?.username)}</h1>
-            <p className="dashboard-subtitle">Where your money went, and where this month is heading.</p>
-          </div>
-
-          <div className="header-actions">
-            <button onClick={handleExport} className="btn-export">
-              <Download size={16} aria-hidden="true" /> Export report
-            </button>
-
-            <div className="filter-wrapper">
-              <select
-                aria-label="Date range"
-                className="range-dropdown"
-                value={range}
-                onChange={(e) => setRange(e.target.value)}
-              >
-                <option value="7d">Last 7 days</option>
-                <option value="30d">Last 30 days</option>
-                <option value="90d">Last 90 days</option>
-                <option value="180d">Last 6 months</option>
-                <option value="365d">Last 1 year</option>
-                <option value="all">All time</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <DashboardHeader
+          greeting={greeting(user?.username)}
+          range={range}
+          onRangeChange={setRange}
+          onExport={handleExport}
+        />
 
         <Notifications />
 
-        {/* SUMMARY CARDS + PROJECTION */}
-        <div className="summary-grid">
-          <SummaryCards
-            income={summary.income}
-            expense={summary.expense}
-            balance={summary.balance}
-          />
-          {/* FIX: Replaced hardcoded INR format with formatCurrency utility */}
-          <div className="summary-card projected">
-            <span>Projected month-end spend</span>
-            <strong>
-              {formatCurrency(projection, user?.currency)}
-            </strong>
-            <small className="projected-note">Estimate from your pace so far this month</small>
-          </div>
-        </div>
-
-        {/* ACTIONABLE FINANCIAL INSIGHTS */}
-        <ActionableInsights
-          insights={insights}
-          onRefresh={refreshInsights}
-          loading={insightsQuery.isFetching}
+        <SummaryCards
+          income={summary.income}
+          expense={summary.expense}
+          balance={summary.balance}
+          projection={projection}
+          rangePhrase={rangePhrase(range)}
         />
 
+        <motion.div variants={fadeUpItem} initial="hidden" animate="show">
+          {insightsPanel}
+        </motion.div>
+
         {transactions.length === 0 ? (
-          <div className="empty-dashboard">
-            <div className="empty-icon"><BarChart3 size={32} strokeWidth={1.5} aria-hidden="true" /></div>
-            <h3>No transactions yet</h3>
-            <p>Start tracking your expenses to see insights here.</p>
-            <Link to="/add-transaction" className="cta-button">
-              Add First Transaction
-            </Link>
-          </div>
+          <EmptyDashboard variant="desktop" />
         ) : (
           <div className="dashboard-grid">
-            {/* LEFT COLUMN: CHARTS */}
-            <div className="charts-column">
-              <div className="chart-card">
-                <h3>Income vs Expense</h3>
-                <IncomeExpenseBar transactions={filteredTransactions} />
-              </div>
+            <motion.div className="charts-column" variants={staggerContainer} initial="hidden" animate="show">
+              <ChartsPanel transactions={filteredTransactions} cardClassName="chart-card" />
+            </motion.div>
 
-              <div className="chart-card">
-                <h3>Spending Categories</h3>
-                <ExpenseCategoryDonut transactions={filteredTransactions} />
-              </div>
-
-              <div className="chart-card">
-                <h3>Cash Flow Trend</h3>
-                <CashFlowLine transactions={filteredTransactions} />
-              </div>
-            </div>
-
-            {/* RIGHT COLUMN: RECENT + BUDGETS */}
-            <div className="recent-column" style={{ gap: '24px' }}>
+            <motion.div className="recent-column" variants={staggerContainer} initial="hidden" animate="show">
               <BudgetOverview budgetStatus={budgetStatus} />
-
-              <div className="recent-section-wrapper">
-                <div className="section-header">
-                  <h3 className="section-title">Recent Activity</h3>
-                  <Link to="/expenses" className="view-all-link">View All</Link>
-                </div>
-
-                <div className="recent-list">
-                  {recentTransactions
-                    .map((t) => (
-                      <div key={t._id} className="expenses-card mini">
-                        <div className={`card-icon ${t.type}`}>
-                          <CategoryIcon category={t.categoryId} type={t.type} />
-                        </div>
-
-                        <div className="card-content">
-                          <div className="card-row top">
-                            <span className="card-category">{populated(t.categoryId)?.name || "Other"}</span>
-                            <span className={`card-amount ${t.type}`}>
-                               {t.type === "expense" ? "-" : "+"}{formatCurrency(t.amount, user?.currency)}
-                            </span>
-                          </div>
-
-                          <div className="card-row bottom">
-                            <span className="card-desc">{t.description || "No description"}</span>
-                            <span className="card-date">
-                              {new Date(t.date).toLocaleDateString("en-US", {
-                                month: "short",
-                                day: "numeric",
-                              })}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            </div>
+              <motion.div variants={fadeUpItem}>
+                <RecentActivity transactions={recentTransactions} variant="desktop" />
+              </motion.div>
+            </motion.div>
           </div>
         )}
       </div>
+    );
+  }
 
-      )}
-
-      {/* ========== MOBILE LAYOUT ========== */}
-      {!isDesktop && (
-      <div className="dashboard-mobile hide-from-md">
-        <div className="dashboard-mobile-actions">
-          <select
-            aria-label="Date range"
-            className="range-dropdown"
-            value={range}
-            onChange={(e) => setRange(e.target.value)}
-            style={{ padding: "0.5rem 0.75rem", borderRadius: "0.5rem", border: "1px solid var(--border)", fontSize: "0.875rem", background: "var(--bg)", color: "var(--text)" }}
-          >
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-            <option value="90d">Last 90 days</option>
-            <option value="180d">Last 6 months</option>
-            <option value="365d">Last 1 year</option>
-            <option value="all">All time</option>
-          </select>
-          <button type="button" onClick={handleExport} className="btn-export" style={{ padding: "0.5rem 1rem", fontSize: "0.875rem" }}>
-            <Download size={14} aria-hidden="true" /> Export
-          </button>
-        </div>
-
-        <Notifications />
-
-        <div className="summary-mobile-balance">
-          <span>Total balance</span>
-          <strong>{formatCurrency(summary.balance, user?.currency)}</strong>
-        </div>
-
-        <div className="summary-mobile-grid">
-          <div className="summary-mobile-card income">
-            <span>Income</span>
-            <strong>{formatCurrency(summary.income, user?.currency)}</strong>
-          </div>
-          <div className="summary-mobile-card expense">
-            <span>Expense</span>
-            <strong>{formatCurrency(summary.expense, user?.currency)}</strong>
-          </div>
-        </div>
-
-        {/* FIX: Ensure formatCurrency receives user.currency explicitly to prevent default mismatches */}
-        <div className="projection-mobile-card">
-          <span>Projected month-end spend</span>
-          <strong>{formatCurrency(projection, user?.currency)}</strong>
-        </div>
-
-        <div className="mobile-quick-actions">
-          <Link to="/add-transaction?type=expense" className="quick-action-pill expense">
-            <span>+</span> Add Expense
-          </Link>
-          <Link to="/add-transaction?type=income" className="quick-action-pill income">
-            <span>+</span> Add Income
-          </Link>
-          <Link to="/recurring" className="quick-action-pill recurring">
-            <Repeat size={14} aria-hidden="true" /> Recurring
-          </Link>
-        </div>
-
-        {/* ACTIONABLE FINANCIAL INSIGHTS (MOBILE) */}
-        <ActionableInsights
-          insights={insights}
-          onRefresh={refreshInsights}
-          loading={insightsQuery.isFetching}
-        />
-
-        {transactions.length === 0 ? (
-          <div className="summary-mobile-card" style={{ textAlign: "center", padding: "1.5rem" }}>
-            <div style={{ marginBottom: "0.5rem" }}><BarChart3 size={26} strokeWidth={1.5} aria-hidden="true" /></div>
-            <h3 style={{ margin: "0 0 0.25rem 0", fontSize: "1rem", color: "var(--text)" }}>No transactions yet</h3>
-            <p style={{ fontSize: "0.875rem", color: "var(--muted)", marginBottom: "1rem" }}>Start tracking to see insights.</p>
-            <Link to="/add-transaction" className="cta-button" style={{ display: "inline-block", padding: "0.5rem 1rem", borderRadius: "0.75rem", background: "var(--primary)", color: "white", textDecoration: "none", fontSize: "0.875rem" }}>
-              Add First Transaction
-            </Link>
-          </div>
-        ) : (
-          <>
-            <div className="chart-card-mobile">
-              <h3>Income vs Expense</h3>
-              <IncomeExpenseBar transactions={filteredTransactions} />
-            </div>
-            <div className="chart-card-mobile">
-              <h3>Spending Categories</h3>
-              <ExpenseCategoryDonut transactions={filteredTransactions} />
-            </div>
-            <div className="chart-card-mobile">
-              <h3>Cash Flow Trend</h3>
-              <CashFlowLine transactions={filteredTransactions} />
-            </div>
-            <BudgetOverview budgetStatus={budgetStatus} />
-            <div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem" }}>
-                <h3 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--text)" }}>Recent Activity</h3>
-                <Link to="/expenses" style={{ fontSize: "0.8rem", fontWeight: 600, color: "var(--primary)", textDecoration: "none" }}>View All →</Link>
-              </div>
-              {recentTransactions
-                .map((t) => (
-                  <div key={t._id} className="recent-item-mobile">
-                    <div className={`icon ${t.type}`}><CategoryIcon category={t.categoryId} type={t.type} /></div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text)" }}>{populated(t.categoryId)?.name || "Other"}</div>
-                      <div style={{ fontSize: "0.75rem", color: "var(--muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.description || "No description"}</div>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      <span className={`amount ${t.type}`}>{t.type === "expense" ? "-" : "+"}{formatCurrency(t.amount, user?.currency)}</span>
-                      <div style={{ fontSize: "0.7rem", color: "var(--muted)" }}>
-                        {new Date(t.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-            </div>
-          </>
-        )}
+  return (
+    <div className="dashboard-mobile hide-from-md">
+      <div className="dashboard-mobile-actions">
+        <DateRangeSelect value={range} onChange={setRange} className="range-dropdown-compact" />
+        <PressableButton onClick={handleExport} className="btn-export btn-export-compact">
+          <Download size={14} strokeWidth={1.75} aria-hidden="true" /> Export
+        </PressableButton>
       </div>
+
+      <Notifications />
+
+      <MobileSummary
+        income={summary.income}
+        expense={summary.expense}
+        balance={summary.balance}
+        projection={projection}
+      />
+
+      <MobileQuickActions />
+
+      {insightsPanel}
+
+      {transactions.length === 0 ? (
+        <EmptyDashboard variant="mobile" />
+      ) : (
+        <motion.div className="dashboard-mobile-sections" variants={staggerContainer} initial="hidden" animate="show">
+          <ChartsPanel transactions={filteredTransactions} cardClassName="chart-card-mobile" />
+          <BudgetOverview budgetStatus={budgetStatus} />
+          <motion.div variants={fadeUpItem}>
+            <RecentActivity transactions={recentTransactions} variant="mobile" />
+          </motion.div>
+        </motion.div>
       )}
-    </>
+    </div>
   );
 }
 

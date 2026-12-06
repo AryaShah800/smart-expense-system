@@ -1,4 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { X } from "lucide-react";
+import { overlayBackdrop, overlaySurface } from "../lib/motion";
 import "../styles/Modal.css";
 
 interface ModalProps {
@@ -65,30 +68,43 @@ const Modal = ({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
-
+  // `propagate` lets a parent <AnimatePresence> (used by callers that unmount the
+  // modal when it closes) play this exit animation before removal.
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div
-        ref={dialogRef}
-        className={className}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {renderHeader ? renderHeader(titleId, title) : (
-          <div className="modal-header">
-            <h2 id={titleId}>{title}</h2>
-            <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
-              &times;
-            </button>
-          </div>
-        )}
-        <div ref={bodyRef} className={bodyClassName}>{children}</div>
-      </div>
-    </div>
+    <AnimatePresence propagate>
+      {isOpen && (
+        <motion.div
+          key="modal-overlay"
+          className="modal-overlay"
+          onClick={onClose}
+          variants={overlayBackdrop}
+          initial="hidden"
+          animate="show"
+          exit="hidden"
+        >
+          <motion.div
+            ref={dialogRef}
+            className={className}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
+            variants={overlaySurface}
+          >
+            {renderHeader ? renderHeader(titleId, title) : (
+              <div className="modal-header">
+                <h2 id={titleId}>{title}</h2>
+                <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+                  <X size={18} strokeWidth={1.75} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+            <div ref={bodyRef} className={bodyClassName}>{children}</div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 

@@ -20,6 +20,7 @@
   box-shadow: var(--shadow);
   border: 1px solid var(--border);
   box-sizing: border-box;
+  position: relative; /* anchors the saved checkmark overlay */
 }
 
 .transaction-header-wrap {
@@ -29,7 +30,7 @@
 }
 
 .mobile-pill-tag {
-  background: rgba(31, 107, 82, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary);
   font-size: 12px;
   font-weight: 700;
@@ -53,11 +54,11 @@
 }
 
 /* Toggle */
-.type-toggle {
+.segmented.type-toggle {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 20px;
-  background: var(--bg);
+  background: var(--surface-sunken);
   padding: 6px;
   border-radius: 16px;
   border: 1px solid var(--border);
@@ -74,23 +75,32 @@
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  font-family: inherit;
+  position: relative;
+  transition: color 0.15s ease-out;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 }
 
+.toggle-btn:hover { color: var(--text); }
+
+.toggle-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .toggle-btn.active {
-  color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  color: var(--on-primary);
 }
-.toggle-btn.expense.active {
-  background: var(--danger);
+
+.type-toggle .segmented-pill {
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.25s ease-out;
 }
-.toggle-btn.income.active {
-  background: var(--primary);
-}
+.type-toggle.is-expense .segmented-pill { background: var(--expense); }
+.type-toggle.is-income .segmented-pill { background: var(--primary); }
 
 /* Form */
 .transaction-card form {
@@ -138,13 +148,13 @@
   padding: 6px 16px;
   display: flex;
   align-items: center;
-  transition: all 0.2s;
+  transition: border-color 0.15s ease-out;
 }
 
 .amount-wrapper:focus-within {
   border-color: var(--primary);
   background: var(--card);
-  box-shadow: 0 0 0 3px rgba(31, 107, 82, 0.15);
+  box-shadow: var(--focus-ring);
 }
 
 .amount-wrapper .currency-symbol {
@@ -165,6 +175,11 @@
   outline: none;
 }
 
+/* No spinner arrows: the quick-add chips handle stepping. */
+.amount-input-lg { -moz-appearance: textfield; appearance: textfield; }
+.amount-input-lg::-webkit-outer-spin-button,
+.amount-input-lg::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
 /* Quick chips */
 .quick-amount-chips {
   display: flex;
@@ -182,7 +197,9 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease-out, border-color 0.15s ease-out, background-color 0.15s ease-out;
 }
 
 .chip-btn:hover {
@@ -191,13 +208,9 @@
   color: var(--primary);
 }
 
-.chip-btn:active {
-  transform: scale(0.95);
-}
-
 .chip-clear {
   color: var(--danger);
-  border-color: rgba(239, 68, 68, 0.3);
+  border-color: color-mix(in srgb, var(--expense) 30%, transparent);
   margin-left: auto;
 }
 
@@ -213,7 +226,7 @@
   color: var(--text);
   font-size: 15px;
   font-family: inherit;
-  transition: all 0.2s;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out, box-shadow 0.15s ease-out;
   box-sizing: border-box;
 }
 
@@ -223,7 +236,7 @@
   outline: none;
   border-color: var(--primary);
   background: var(--card);
-  box-shadow: 0 0 0 3px rgba(31, 107, 82, 0.12);
+  box-shadow: var(--focus-ring);
 }
 
 /* Submit Buttons */
@@ -233,18 +246,18 @@
   border-radius: 14px;
   border: none;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 4px 14px rgba(31, 107, 82, 0.3);
+  font-family: inherit;
+  transition: opacity 0.15s ease-out;
+  box-shadow: none;
   min-height: 48px;
 }
 
 .submit-btn:hover:not(:disabled) {
   opacity: 0.95;
-  transform: translateY(-1px);
 }
 
 .submit-btn:disabled {
@@ -257,9 +270,9 @@
 }
 
 .error-text {
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--expense) 10%, transparent);
   color: var(--danger);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  border: 1px solid color-mix(in srgb, var(--expense) 25%, transparent);
   padding: 10px 14px;
   border-radius: 10px;
   font-size: 13px;
@@ -312,7 +325,7 @@
   border-radius: 10px;
   border: none;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   font-weight: 700;
   cursor: pointer;
 }
@@ -324,7 +337,6 @@
   border-radius: 14px;
   padding: 14px;
   margin-bottom: 20px;
-  transition: all 0.2s ease;
 }
 
 .recurring-checkbox-label {
@@ -386,4 +398,28 @@
 
 .recurring-freq-select:focus {
   border-color: var(--primary);
+}
+
+/* Saved: checkmark pop over a soft scrim, then the page moves on */
+.transaction-success-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.transaction-success-scrim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.transaction-success-layer .success-pop-region {
+  position: relative;
+  z-index: 1;
 }

@@ -1,6 +1,7 @@
 import ReactDOM from "react-dom/client";
 import { Provider } from "react-redux";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import App from "./App";
 import { store } from "./store";
 import { clearCacheOnUserChange, queryClient } from "./api/queryClient";
@@ -39,9 +40,12 @@ ReactDOM.createRoot(root, {
   onUncaughtError: Sentry.reactErrorHandler(),
   onRecoverableError: Sentry.reactErrorHandler(),
 }).render(
-  <Provider store={store}>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </Provider>
+  // reducedMotion="user": people with OS-level "Reduce motion" get instant transitions.
+  <MotionConfig reducedMotion="user">
+    <Provider store={store}>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </Provider>
+  </MotionConfig>
 );

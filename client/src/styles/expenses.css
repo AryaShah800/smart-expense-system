@@ -44,11 +44,11 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
   display: flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-xs);
 }
 
 .export-btn:hover {
@@ -58,45 +58,51 @@
 }
 
 /* MOBILE SEGMENT TABS */
-.type-segment-tabs {
+/* TYPE FILTER (SegmentedTabs): one pill glides and takes the type's colour */
+.segmented.type-segment-tabs {
   display: flex;
-  background: var(--card);
+  background: var(--surface-sunken);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 4px;
   margin-bottom: 14px;
   gap: 4px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
 }
 
 .segment-tab {
+  position: relative;
   flex: 1;
   min-height: 40px;
   border: none;
   background: transparent;
   color: var(--muted);
+  font: inherit;
   font-weight: 600;
   font-size: 13px;
   border-radius: 10px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: color 0.15s ease-out;
+}
+
+.segment-tab:hover { color: var(--text); }
+
+.segment-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .segment-tab.active {
+  color: var(--on-primary);
+}
+
+.type-segment-tabs .segmented-pill {
   background: var(--primary);
-  color: white;
-  box-shadow: 0 2px 8px rgba(31, 107, 82, 0.3);
+  box-shadow: none;
+  transition: background-color 0.25s ease-out;
 }
 
-.segment-tab.active.expense {
-  background: var(--danger);
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
-}
-
-.segment-tab.active.income {
-  background: var(--success);
-  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
-}
+.type-segment-tabs.is-expense .segmented-pill { background: var(--expense); }
+.type-segment-tabs.is-income .segmented-pill { background: var(--income); }
 
 /* SECONDARY FILTERS */
 .expenses-filters {
@@ -212,14 +218,14 @@
   background: var(--card);
   padding: 12px 14px;
   border-radius: 16px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  box-shadow: var(--shadow-xs);
   border: 1px solid var(--border);
-  transition: all 0.2s ease;
+  transition: border-color 0.15s ease-out;
   min-width: 0;
 }
 
 .expenses-card:hover {
-  border-color: var(--primary);
+  border-color: var(--border-strong);
 }
 
 .card-icon {
@@ -235,11 +241,11 @@
 }
 
 .card-icon.income {
-  background: rgba(34, 197, 94, 0.12);
+  background: color-mix(in srgb, var(--income) 12%, transparent);
 }
 
 .card-icon.expense {
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--expense) 10%, transparent);
 }
 
 .card-content {
@@ -299,13 +305,13 @@
   padding: 2px 6px;
   border-radius: 4px;
   opacity: 0.6;
-  transition: all 0.15s;
+  transition: opacity 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out;
 }
 
 .btn-item-delete:hover {
   opacity: 1;
   color: var(--danger);
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--expense) 10%, transparent);
 }
 
 /* EMPTY STATE */
@@ -341,4 +347,22 @@
   color: var(--muted);
   margin-top: 40px;
   font-size: 15px;
+}
+
+/* Classes that replaced inline styles */
+.empty-expenses-cta {
+  display: inline-block;
+  margin-top: 12px;
+  text-decoration: none;
+}
+
+.load-more-row {
+  display: flex;
+  justify-content: center;
+  margin: 24px 0 12px;
+}
+
+.export-btn.load-more-btn {
+  padding: 10px 24px;
+  font-size: 0.95rem;
 }

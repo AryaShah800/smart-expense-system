@@ -1,21 +1,61 @@
+/* =====================================================================
+   Tactile Fintech tokens (CLAUDE.md §2)
+   Elevation is tonal: canvas -> card -> raised, separated by 1px hairlines.
+   Shadows are only for things that float (popovers, modals, the FAB).
+   ===================================================================== */
 :root {
-  /* Colors */
-  --bg: #f6f4ee;
-  --card: #fffdf9;
+  /* Surfaces */
+  --bg: #f6f4ee;              /* canvas */
+  --card: #fffdf9;            /* card */
+  --surface-raised: #ffffff;  /* popovers, modals, hovered rows */
+  --surface-sunken: #efece4;  /* tracks, chips, inset fields */
+  --surface-hover: #f2efe8;
+
+  /* Text */
   --text: #1d1c19;
+  --text-secondary: #3d3b35;
   --muted: #5c5a52;
+
+  /* Hairlines */
+  --border: #e4e0d5;
+  --border-strong: #d3cec1;
+
+  /* Brand accent: active states and primary CTAs only */
   --primary: #1e6b52;
   --primary-strong: #15503d;
+  --primary-soft: color-mix(in srgb, var(--primary) 10%, transparent);
+  --on-primary: #ffffff;
+
+  /* Financial semantics: the only non-neutral colours on cards */
+  --income: #047857;          /* emerald */
+  --expense: #c2364a;         /* rose / coral */
+  --warn: #b45309;            /* amber */
+  --income-soft: color-mix(in srgb, var(--income) 11%, transparent);
+  --expense-soft: color-mix(in srgb, var(--expense) 10%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, transparent);
+
+  /* Legacy aliases (existing stylesheets use these) */
+  --success: var(--income);
+  --success-text: var(--income);
+  --danger: var(--expense);
+  --warning: var(--warn);
+
   --font-display: Georgia, "Times New Roman", serif;
-  --success: #15803d;
-  --success-text: #166534; /* for text on tinted green backgrounds */
-  --danger: #b91c1c;
-  --warning: #b7791f;
-  --border: #e4e0d5;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(29, 28, 25, 0.04);
+  --shadow: var(--shadow-xs);
+  --shadow-hover: 0 2px 8px -2px rgba(29, 28, 25, 0.08);
+  --shadow-pop: 0 0 0 1px var(--border), 0 12px 32px -12px rgba(29, 28, 25, 0.18);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+
+  /* Type */
+  --tracking-tight: -0.015em;  /* headings */
+  --tracking-kpi: -0.025em;    /* large figures */
+  --tracking-label: 0.04em;    /* small uppercase metadata */
 
   /* UI */
   --radius: 10px;
-  --shadow: 0 1px 2px rgba(29, 28, 25, 0.06);
 
   /* Spacing - Responsive */
   --gap-xs: clamp(4px, 1vw, 8px);
@@ -23,11 +63,11 @@
   --gap-md: clamp(12px, 3vw, 20px);
   --gap-lg: clamp(16px, 4vw, 32px);
   --gap-xl: clamp(24px, 5vw, 40px);
-  
+
   /* Padding - Responsive */
   --px-mobile: clamp(16px, 5vw, 24px);
   --px-desktop: clamp(24px, 6vw, 32px);
-  
+
   /* Typography - Responsive */
   --font-xs: clamp(11px, 2vw, 13px);
   --font-sm: clamp(13px, 2.2vw, 14px);
@@ -47,93 +87,71 @@
   --touch-min: 44px;
 }
 
-/* --- 🔥 Dark Mode Overrides --- */
+/* --- Dark mode: lighter surface = higher elevation, no drop shadows --- */
 [data-theme="dark"] {
+  color-scheme: dark; /* native controls (date pickers, select arrows, scrollbars) match */
+  --bg: #131619;
+  --card: #1a1e22;
+  --surface-raised: #22272c;
+  --surface-sunken: #101316;
+  --surface-hover: #20252a;
+
+  --text: #ece9e1;
+  --text-secondary: #cdc9bf;
+  --muted: #a19d92;
+
+  --border: #2b3136;
+  --border-strong: #3a4148;
+
   --primary: #5fbf9f;
   --primary-strong: #86d4b8;
-  --bg: #14171a;        /* Deep blue/black background */
-  --card: #1c2024;      /* Slightly lighter card background */
-  --text: #ece9e1;      /* White/light gray text */
-  --muted: #a19d92;     /* Muted text color */
-  --border: #2e343a;    /* Dark border color */
-  --success: #4ade80;   /* lighter status colours keep AA contrast on dark cards */
-  --danger: #f87171;
-  --warning: #e0a84a;
-  --success-text: #4ade80;
-  --shadow: 0 10px 25px rgba(0, 0, 0, 0.4); /* Stronger shadow */
+  --primary-soft: color-mix(in srgb, var(--primary) 14%, transparent);
+  --on-primary: #0d1f19;
+
+  --income: #34d399;
+  --expense: #fb7185;
+  --warn: #fbbf24;
+  --income-soft: color-mix(in srgb, var(--income) 14%, transparent);
+  --expense-soft: color-mix(in srgb, var(--expense) 14%, transparent);
+  --warn-soft: color-mix(in srgb, var(--warn) 14%, transparent);
+
+  --shadow-xs: none;
+  --shadow-hover: none;
+  --shadow-pop: 0 0 0 1px var(--border-strong), 0 16px 40px -16px rgba(0, 0, 0, 0.6);
 }
 
-/* Broader dark mode overrides for legacy hard-coded styles */
+/* --- Numbers never jitter: tabular figures on every amount --- */
+.num,
+.summary-card strong,
+.card-amount,
+.amount,
+.amount-highlight,
+.budget-values,
+.balance-amount,
+.settlement-amount,
+.donut-total-value,
+[class*="amount"],
+[class*="-total"],
+[class*="balance"] strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.num-kpi {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-kpi);
+}
+
+.label-meta {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Dark surfaces come from the tokens above; components read them directly. */
 [data-theme="dark"] {
-  /* Layout & surface */
   background-color: var(--bg);
   color: var(--text);
 }
-
-[data-theme="dark"] body,
-[data-theme="dark"] .app-layout,
-[data-theme="dark"] .page-content,
-[data-theme="dark"] .dashboard-page,
-[data-theme="dark"] .transaction-page {
-  background-color: var(--bg) !important;
-  color: var(--text) !important;
-}
-
-[data-theme="dark"] .auth-card,
-[data-theme="dark"] .transaction-card,
-[data-theme="dark"] .summary-card,
-[data-theme="dark"] .chart-card,
-[data-theme="dark"] .expenses-card,
-[data-theme="dark"] .budget-list-card,
-[data-theme="dark"] .budget-form-card,
-[data-theme="dark"] .modal,
-[data-theme="dark"] .modal .modal-body,
-[data-theme="dark"] .modal .modal-header {
-  background-color: var(--card) !important;
-  color: var(--text) !important;
-  border-color: var(--border) !important;
-  box-shadow: var(--shadow) !important;
-}
-
-[data-theme="dark"] .card-content,
-[data-theme="dark"] .expense-item,
-[data-theme="dark"] .recent-item-mobile {
-  background-color: transparent !important;
-  color: var(--text) !important;
-}
-
-[data-theme="dark"] .card-amount,
-[data-theme="dark"] .amount,
-[data-theme="dark"] .amount-highlight,
-[data-theme="dark"] .settlement-amount,
-[data-theme="dark"] .balance-amount {
-  color: var(--text) !important;
-}
-
-[data-theme="dark"] .nav-right,
-[data-theme="dark"] header,
-[data-theme="dark"] .navbar,
-[data-theme="dark"] .topbar {
-  background-color: var(--card) !important;
-  color: var(--text) !important;
-  border-bottom: 1px solid var(--border) !important;
-}
-
-[data-theme="dark"] .btn-export,
-[data-theme="dark"] .btn-save,
-[data-theme="dark"] .btn-pay,
-[data-theme="dark"] .btn-submit-main,
-[data-theme="dark"] .submit-btn {
-  color: #fff !important;
-}
-
-[data-theme="dark"] input,
-[data-theme="dark"] select,
-[data-theme="dark"] textarea {
-  background-color: #111827 !important;
-  color: var(--text) !important;
-  border: 1px solid var(--border) !important;
-}
-
-[data-theme="dark"] .progress-track { background-color: rgba(255,255,255,0.04); }
 

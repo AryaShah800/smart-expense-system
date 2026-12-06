@@ -7,10 +7,21 @@ import "../styles/responsive.css";
 import { exportTransactionsPdf } from "../utils/exportPdf";
 import { useAuth } from "../hooks/useAuth";
 import formatCurrency from "../utils/currencyFormatter";
-import CategoryIcon from "../components/CategoryIcon";
 import { Link, useSearchParams } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
 import DataErrorState from "../components/DataErrorState";
-import { FileDown, CreditCard, X } from "lucide-react";
+import TransactionRow from "../components/expenses/TransactionRow";
+import SegmentedTabs from "../components/ui/SegmentedTabs";
+import { PressableButton } from "../components/ui/Pressable";
+import { smooth } from "../lib/motion";
+import { FileDown, CreditCard } from "lucide-react";
+
+type TypeFilter = "all" | "expense" | "income";
+const TYPE_OPTIONS = [
+  { value: "all" as const, label: "All" },
+  { value: "expense" as const, label: "Expenses" },
+  { value: "income" as const, label: "Income" },
+];
 import { startOfLocalDay, startOfNextLocalDay } from "../utils/localDate";
 
 function Expenses() {
@@ -30,7 +41,7 @@ function Expenses() {
     txQuery.refetch();
   };
 
-  const [typeFilter, setTypeFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryNames = useMemo(
     () => [...new Set(transactions.map((t) => populated(t.categoryId)?.name))]
@@ -135,35 +146,21 @@ function Expenses() {
           </p>
         </div>
 
-        <button className="export-btn" onClick={handleExport} aria-label="Export PDF">
-          <FileDown size={16} aria-hidden="true" /> Download PDF
-        </button>
+        <PressableButton className="export-btn" onClick={handleExport} aria-label="Export PDF">
+          <FileDown size={16} strokeWidth={1.75} aria-hidden="true" /> Download PDF
+        </PressableButton>
       </div>
 
-      {/* MOBILE TYPE SEGMENTED FILTER */}
-      <div className="type-segment-tabs">
-        <button
-          type="button"
-          className={`segment-tab ${typeFilter === "all" ? "active" : ""}`}
-          onClick={() => setTypeFilter("all")}
-        >
-          All
-        </button>
-        <button
-          type="button"
-          className={`segment-tab ${typeFilter === "expense" ? "active expense" : ""}`}
-          onClick={() => setTypeFilter("expense")}
-        >
-          Expenses
-        </button>
-        <button
-          type="button"
-          className={`segment-tab ${typeFilter === "income" ? "active income" : ""}`}
-          onClick={() => setTypeFilter("income")}
-        >
-          Income
-        </button>
-      </div>
+      {/* TYPE FILTER: one pill glides between options and takes the type's colour */}
+      <SegmentedTabs
+        ariaLabel="Transaction type"
+        layoutId="expenses-type-pill"
+        value={typeFilter}
+        onChange={setTypeFilter}
+        options={TYPE_OPTIONS}
+        className={`type-segment-tabs is-${typeFilter}`}
+        tabClassName="segment-tab"
+      />
 
       {/* SECONDARY FILTERS */}
       <div className="expenses-filters">
@@ -220,74 +217,51 @@ function Expenses() {
           <span className="empty-icon"><CreditCard size={32} strokeWidth={1.5} aria-hidden="true" /></span>
           <h3>No transactions found</h3>
           <p>Try clearing your filters or add a new transaction.</p>
-          <Link to="/add-transaction" className="btn-primary" style={{ display: "inline-block", marginTop: "12px", textDecoration: "none" }}>
+          <Link to="/add-transaction" className="btn-primary empty-expenses-cta">
             + Add Transaction
           </Link>
         </div>
       ) : (
         <div className="expenses-grouped-container">
-          {groupedTransactions.slice(0, visibleDays).map((group) => (
-            <div key={group.label} className="date-group-block">
-              <div className="date-group-header">
-                <span className="date-group-title">{group.label}</span>
-                <span className={`date-group-total ${group.total >= 0 ? "positive" : "negative"}`}>
-                  {group.total >= 0 ? "+" : ""}{formatCurrency(group.total, user?.currency)}
-                </span>
-              </div>
+          {/* popLayout: leaving rows are taken out of flow at once, so the rest glide up */}
+          <AnimatePresence mode="popLayout">
+            {groupedTransactions.slice(0, visibleDays).map((group, index) => (
+              <motion.div
+                key={group.label}
+                layout="position"
+                className="date-group-block"
+                initial={{ opacity: 0, y: 10 }}
+                // Staggered entrance (0.04s apart, capped so long lists don't drag).
+                animate={{ opacity: 1, y: 0, transition: { ...smooth, delay: Math.min(index, 8) * 0.04 } }}
+                exit={{ opacity: 0, transition: { duration: 0.14 } }}
+                transition={smooth}
+              >
+                <div className="date-group-header">
+                  <span className="date-group-title">{group.label}</span>
+                  <span className={`date-group-total ${group.total >= 0 ? "positive" : "negative"}`}>
+                    {group.total >= 0 ? "+" : ""}{formatCurrency(group.total, user?.currency)}
+                  </span>
+                </div>
 
-              <div className="date-group-list">
-                {group.items.map((t) => {
-                  const icon = <CategoryIcon category={t.categoryId} type={t.type} />;
-
-                  return (
-                    <div key={t._id} className="expenses-card">
-                      <div className={`card-icon ${t.type}`}>
-                        {icon}
-                      </div>
-
-                      <div className="card-content">
-                        <div className="card-row top">
-                          <span className="card-category">
-                            {populated(t.categoryId)?.name || "Uncategorized"}
-                          </span>
-                          <span className={`card-amount ${t.type}`}>
-                            {t.type === "expense" ? "-" : "+"}
-                            {formatCurrency(t.amount, user?.currency)}
-                          </span>
-                        </div>
-
-                        <div className="card-row bottom">
-                          <span className="card-desc">
-                            {t.description || "No description"}
-                          </span>
-                          <button
-                            type="button"
-                            className="btn-item-delete"
-                            onClick={() => handleDelete(t._id)}
-                            title="Delete"
-                            aria-label="Delete transaction"
-                          >
-                            <X size={14} aria-hidden="true" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+                <div className="date-group-list">
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {group.items.map((t) => (
+                      <TransactionRow key={t._id} transaction={t} currency={user?.currency} onDelete={handleDelete} />
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
 
           {visibleDays < groupedTransactions.length && (
-            <div style={{ textAlign: "center", margin: "24px 0 12px 0" }}>
-              <button
-                type="button"
-                className="export-btn"
+            <div className="load-more-row">
+              <PressableButton
+                className="export-btn load-more-btn"
                 onClick={() => setPageSize({ key: filterKey, days: visibleDays + 25 })}
-                style={{ cursor: "pointer", padding: "10px 24px", fontSize: "0.95rem" }}
               >
                 Load More Days ({visibleDays} of {groupedTransactions.length})
-              </button>
+              </PressableButton>
             </div>
           )}
         </div>

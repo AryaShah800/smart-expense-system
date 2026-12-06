@@ -1,7 +1,11 @@
+import { motion } from "motion/react";
 import { budgetState } from "../../utils/budgetState";
 import { isPopulated, type BudgetStatus } from "../../types/models";
 import { useAuth } from "../../hooks/useAuth";
 import formatCurrency from "../../utils/currencyFormatter";
+import { fadeUpItem, staggerContainer } from "../../lib/motion";
+import AnimatedNumber from "../ui/AnimatedNumber";
+import ProgressBar from "../ui/ProgressBar";
 
 const BudgetOverview = ({ budgetStatus }: { budgetStatus: BudgetStatus[] }) => {
   const { user } = useAuth();
@@ -10,45 +14,41 @@ const BudgetOverview = ({ budgetStatus }: { budgetStatus: BudgetStatus[] }) => {
   const money = (value: number) => formatCurrency(value, user?.currency);
 
   return (
-    <div className="chart-card">
+    <motion.div className="chart-card budget-overview-card" variants={fadeUpItem}>
       <h3>Budget Status</h3>
-      <div className="budget-list">
+      <motion.div className="budget-list" variants={staggerContainer} initial="hidden" animate="show">
         {budgetStatus.map((item, index) => {
           const category = isPopulated(item.category) ? item.category : null;
           const percent = Math.min((item.spent / item.limit) * 100, 100);
           const state = budgetState(item.spent, item.limit);
           const isExceeded = state === "over";
-          
+          const name = category?.name ?? "Category";
+
           return (
-            <div key={category?._id ?? index} className="budget-item">
+            <motion.div key={category?._id ?? index} className="budget-item" variants={fadeUpItem}>
               <div className="budget-header">
-                <span className="budget-name">{category?.name ?? "Category"}</span>
+                <span className="budget-name">{name}</span>
                 <span className="budget-values">
-                  {money(item.spent)} 
-                  {' / '}
+                  <AnimatedNumber value={item.spent} format={money} />
+                  {" / "}
                   {money(item.limit)}
                 </span>
               </div>
-              
-              <div className="progress-track">
-                <div 
-                  className={`progress-fill ${state === 'over' ? 'danger' : state === 'warn' ? 'warning' : 'success'}`}
-                  style={{ width: `${percent}%` }}
-                ></div>
-              </div>
-              
+
+              <ProgressBar value={item.spent} max={item.limit} label={`${name} budget used`} />
+
               <p className={`budget-subtext ${state}`}>
                 {isExceeded
                   ? `Over budget by ${money(item.spent - item.limit)}`
-                  : state === 'warn'
+                  : state === "warn"
                     ? `Nearing limit, ${Math.round(100 - percent)}% remaining`
                     : `${Math.round(100 - percent)}% remaining`}
               </p>
-            </div>
+            </motion.div>
           );
         })}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 

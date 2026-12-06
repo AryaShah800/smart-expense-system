@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import api from "../../api/axios";
 import SettleUpModal from "./SettleUpModal";
@@ -42,5 +42,22 @@ describe("SettleUpModal", () => {
     await userEvent.selectOptions(screen.getByLabelText("Paid From"), "u2");
     await userEvent.selectOptions(screen.getByLabelText("Paid From"), "");
     expect((screen.getByLabelText("Paid To") as HTMLSelectElement).value).toBe("");
+  });
+
+  it("celebrates a recorded payment, refreshes balances at once, then closes itself", async () => {
+    vi.spyOn(api, "post").mockResolvedValue({ data: {} });
+    const onSettled = vi.fn();
+    const onClose = vi.fn();
+    renderWithProviders(<SettleUpModal groupId="g1" groupMembers={others} onClose={onClose} onSettled={onSettled} />);
+
+    await userEvent.selectOptions(screen.getByLabelText("Paid To"), "u2");
+    await userEvent.type(screen.getByLabelText("Amount"), "100");
+    await userEvent.click(screen.getByRole("button", { name: "Record Payment" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Payment recorded");
+    expect(onSettled).toHaveBeenCalledOnce();
+    expect(screen.queryByLabelText("Amount")).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce(), { timeout: 3000 });
   });
 });

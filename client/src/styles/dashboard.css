@@ -1,7 +1,7 @@
 /* ===== PAGE ===== */
 .dashboard-page {
   padding: clamp(16px, 4vw, 24px);
-  background: #f8fafc;
+  background: var(--bg);
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -37,13 +37,14 @@
 .welcome-section h1 {
   font-size: 32px;
   font-weight: 800;
-  color: #1e293b;
+  color: var(--text);
+  letter-spacing: var(--tracking-tight);
   margin-bottom: 4px;
   word-break: break-word;
 }
 
 .dashboard-subtitle {
-  color: #64748b;
+  color: var(--muted);
   font-size: 14px;
 }
 
@@ -51,78 +52,101 @@
 .range-dropdown {
   padding: 10px 14px;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--card);
   font-size: 13px;
   font-weight: 600;
-  color: #475569;
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: border-color 0.15s ease-out, background-color 0.15s ease-out, box-shadow 0.15s ease-out;
   min-width: 140px;
   width: auto;
 }
 
 .range-dropdown:hover {
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: var(--border-strong);
+  background: var(--surface-hover);
 }
 
 .range-dropdown:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(31, 107, 82, 0.1);
+  box-shadow: var(--focus-ring);
 }
 
 /* ===== SUMMARY GRID ===== */
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
+  /* The balance hero is wider so the row is not four identical boxes. */
+  grid-template-columns: 1.45fr 1fr 1fr 1fr;
+  gap: 16px;
   margin-bottom: 32px;
 }
 
+.summary-cell {
+  display: flex;
+  min-width: 0;
+}
+
+.summary-cell > .summary-card {
+  flex: 1;
+}
+
+@media (max-width: 1199px) {
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
 .summary-card {
-  background: white;
+  background: var(--card);
   padding: 20px;
   border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: transform 0.2s, box-shadow 0.2s;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border);
 }
 
-.summary-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
-}
-
-.summary-card span {
-  font-size: 12px;
+.summary-card > span {
+  font-size: 11px;
   font-weight: 600;
-  color: #64748b;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .summary-card strong {
   font-size: 24px;
   font-weight: 700;
-  color: #1e293b;
+  letter-spacing: var(--tracking-kpi);
+  color: var(--text);
   word-break: break-word;
 }
 
 /* Card Variations */
 .summary-card.balance {
+  --spotlight-color: color-mix(in srgb, var(--on-primary) 14%, transparent);
   background: var(--primary);
   border: none;
-}
-
-.summary-card.balance span {
-  color: rgba(255, 255, 255, 0.7);
+  justify-content: space-between;
 }
 
 .summary-card.balance strong {
-  color: white;
+  font-size: clamp(28px, 2.6vw, 36px);
+  line-height: 1.1;
+}
+
+.summary-sub {
+  font-size: 12px;
+  color: color-mix(in srgb, var(--on-primary) 72%, transparent);
+}
+
+.summary-card.balance > span {
+  color: color-mix(in srgb, var(--on-primary) 75%, transparent);
+}
+
+.summary-card.balance strong {
+  color: var(--on-primary);
 }
 
 .summary-card.income strong {
@@ -130,7 +154,7 @@
 }
 
 .summary-card.expense strong {
-  color: #dc2626;
+  color: var(--expense);
 }
 
 /* ===== MAIN GRID LAYOUT ===== */
@@ -151,16 +175,16 @@
 .section-title {
   font-size: 16px;
   font-weight: 700;
-  color: #334155;
+  color: var(--text-secondary);
   margin-bottom: 16px;
 }
 
 .chart-card {
-  background: white;
+  background: var(--card);
   padding: clamp(16px, 3vw, 20px);
   border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e5e7eb;
+  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--border);
   min-height: 300px;
   overflow: hidden;
 }
@@ -168,20 +192,20 @@
 .chart-card h3 {
   font-size: clamp(13px, 2vw, 15px);
   font-weight: 600;
-  color: #64748b;
+  color: var(--muted);
   margin-bottom: clamp(12px, 2vw, 16px);
 }
 
 /* Insight Card */
 .insight-card {
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
   padding: clamp(12px, 2vw, 16px);
   border-radius: 16px;
   display: flex;
   align-items: center;
   gap: clamp(8px, 2vw, 12px);
-  color: #1e293b;
+  color: var(--text);
   font-size: clamp(13px, 2vw, 15px);
   flex-wrap: wrap;
 }
@@ -197,7 +221,7 @@
 }
 
 .insight-card span.neg {
-  color: #dc2626;
+  color: var(--expense);
   font-weight: 700;
 }
 
@@ -241,18 +265,18 @@
   display: flex;
   align-items: center;
   gap: clamp(8px, 2vw, 12px);
-  background: white;
+  background: var(--card);
   padding: clamp(10px, 2vw, 16px);
   border-radius: 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-  border: 1px solid #f1f5f9;
-  transition: all 0.2s;
+  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease-out;
   min-width: 0;
 }
 
+/* Not clickable on the dashboard, so no lift: only a quiet hairline change. */
 .expenses-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08);
+  border-color: var(--border-strong);
 }
 
 .card-icon {
@@ -269,13 +293,13 @@
 }
 
 .card-icon.income {
-  background: #dcfce7;
+  background: var(--income-soft);
   color: var(--success);
 }
 
 .card-icon.expense {
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--expense-soft);
+  color: var(--expense);
 }
 
 .card-content {
@@ -297,7 +321,7 @@
 .card-category {
   font-weight: 600;
   font-size: clamp(12px, 2vw, 14px);
-  color: #1e293b;
+  color: var(--text);
   word-break: break-word;
 }
 
@@ -328,7 +352,7 @@
 .card-date {
   font-size: 12px;
   color: var(--muted);
-  background: #f1f5f9;
+  background: var(--surface-sunken);
   padding: 2px 6px;
   border-radius: 4px;
   white-space: nowrap;
@@ -339,9 +363,9 @@
 .empty-dashboard {
   text-align: center;
   padding: clamp(40px, 10vw, 80px) clamp(20px, 5vw, 40px);
-  background: white;
+  background: var(--card);
   border-radius: 24px;
-  border: 1px dashed #e2e8f0;
+  border: 1px dashed var(--border-strong);
 }
 
 .empty-icon {
@@ -351,32 +375,32 @@
 
 .empty-dashboard h3 {
   font-size: clamp(18px, 4vw, 22px);
-  color: #1e293b;
+  color: var(--text);
   margin-bottom: clamp(6px, 1vw, 8px);
 }
 
 .empty-dashboard p {
-  color: #64748b;
+  color: var(--muted);
   margin-bottom: clamp(16px, 3vw, 24px);
   max-width: 100%;
 }
 
 .cta-button {
   padding: clamp(8px, 2vw, 12px) clamp(16px, 3vw, 20px);
-  background: #0f172a;
-  color: white;
+  background: var(--primary);
+  color: var(--on-primary);
   border-radius: 12px;
   text-decoration: none;
   font-weight: 600;
   display: inline-block;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out, transform 0.2s cubic-bezier(0.2, 0, 0, 1);
   font-size: clamp(12px, 2vw, 14px);
   border: none;
   cursor: pointer;
 }
 
 .cta-button:hover {
-  background: #1e293b;
+  background: var(--primary-strong);
   transform: translateY(-2px);
 }
 
@@ -398,20 +422,20 @@
   justify-content: space-between;
   font-size: clamp(12px, 2vw, 14px);
   font-weight: 600;
-  color: #334155;
+  color: var(--text-secondary);
   flex-wrap: wrap;
   gap: var(--gap-sm);
 }
 
 .budget-values {
-  color: #64748b;
+  color: var(--muted);
   font-size: clamp(12px, 1.8vw, 13px);
 }
 
 .progress-track {
   width: 100%;
   height: 8px;
-  background: #f1f5f9;
+  background: var(--surface-sunken);
   border-radius: 4px;
   overflow: hidden;
   margin-top: 4px;
@@ -420,7 +444,7 @@
 .progress-fill {
   height: 100%;
   border-radius: 4px;
-  transition: width 0.5s ease-out;
+  transition: background-color 0.35s ease-out;
 }
 
 .progress-fill.success {
@@ -470,35 +494,7 @@
   line-height: 1.5;
 }
 
-/* ===== PROJECTED CARD ===== */
-.summary-card.projected {
-  background: var(--primary-strong);
-  border: none;
-  position: relative;
-  overflow: hidden;
-  padding: clamp(16px, 4vw, 24px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.summary-card.projected span {
-  color: rgba(255, 255, 255, 0.8);
-  font-size: clamp(12px, 1.8vw, 14px);
-  font-weight: 600;
-  z-index: 2;
-}
-
-.summary-card.projected strong {
-  color: white;
-  font-size: clamp(20px, 4vw, 28px);
-  font-weight: 700;
-  z-index: 2;
-  margin-top: 4px;
-  word-break: break-word;
-}
-
-
+/* Projected card: styled with the other KPI cards; colours set at the end of this file. */
 
 /* ===== HEADER ACTION BUTTON ===== */
 .header-actions {
@@ -509,25 +505,25 @@
 }
 
 .btn-export {
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--card);
+  border: 1px solid var(--border);
   padding: clamp(8px, 1.5vw, 10px) clamp(12px, 2vw, 16px);
   border-radius: 12px;
   font-weight: 600;
-  color: #475569;
+  color: var(--text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: clamp(6px, 1.5vw, 8px);
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
   font-size: clamp(12px, 2vw, 14px);
   white-space: nowrap;
 }
 
 .btn-export:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  color: #1e293b;
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 /* ===== RESPONSIVE BREAKPOINTS ===== */
@@ -639,7 +635,7 @@
     padding: 10px;
   }
 
-  .summary-card span {
+  .summary-card > span {
     font-size: 12px;
   }
 
@@ -652,6 +648,9 @@
 .donut-total-label { fill: var(--muted); font-size: 12px; }
 .donut-total-value { fill: var(--text); font-size: 18px; font-weight: 600; font-family: var(--font-display); }
 .summary-card.projected { background: var(--card); border: 1px solid var(--border); }
-.summary-card.projected span { color: var(--muted); }
+.summary-card.projected > span { color: var(--muted); }
 .summary-card.projected strong { color: var(--text); }
 .projected-note { display: block; margin-top: 6px; font-size: 0.8rem; color: var(--muted); }
+
+/* Right column spacing (was an inline style) */
+.dashboard-grid .recent-column { gap: 24px; }

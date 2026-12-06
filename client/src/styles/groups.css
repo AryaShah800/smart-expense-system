@@ -48,25 +48,19 @@
 /* BUTTONS */
 .btn-primary {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   border: none;
   padding: clamp(8px, 1.5vw, 12px) clamp(14px, 3vw, 20px);
   border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: opacity 0.15s ease-out;
   font-size: clamp(12px, 2vw, 14px);
   white-space: nowrap;
 }
 
 .btn-primary:hover {
   opacity: 0.9;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.btn-primary:active {
-  transform: translateY(0);
 }
 
 .btn-secondary {
@@ -77,7 +71,7 @@
   border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
   font-size: clamp(12px, 2vw, 14px);
   white-space: nowrap;
 }
@@ -154,24 +148,32 @@
 /* CARD */
 .group-card {
   background: var(--card);
-  padding: clamp(16px, 4vw, 24px);
   border-radius: 24px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
+  display: flex;
+  min-height: clamp(180px, 40vh, 220px);
+}
+
+/* The link fills the card and carries its padding, so every pixel is clickable. */
+.group-card-link {
+  flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: clamp(180px, 40vh, 220px);
-  position: relative;
-  overflow: hidden;
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
 }
 
+.group-card-link:focus-visible { outline: none; }
+.group-card:has(.group-card-link:focus-visible) { box-shadow: var(--focus-ring); border-color: var(--primary); }
+
 .group-card:hover {
-  transform: translateY(-8px) scale(1.01);
-  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.2);
-  border-color: var(--primary);
+  box-shadow: var(--shadow-hover);
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
 }
 
 .group-card::before {
@@ -183,7 +185,7 @@
   height: 4px;
   background: var(--primary);
   opacity: 0;
-  transition: opacity 0.3s;
+  transition: opacity 0.2s ease-out;
 }
 
 .group-card:hover::before {
@@ -208,19 +210,17 @@
   align-items: center;
   justify-content: center;
   background: var(--bg);
-  box-shadow: 0 4px 6px -2px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s;
+  box-shadow: none;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   flex-shrink: 0;
 }
 
 .group-card:hover .group-icon {
-  transform: scale(1.1) rotate(5deg);
+  transform: scale(1.06) rotate(-4deg);
 }
 
-/* Icon Variations */
-.group-icon.trip { background: #e0f2fe 0%; color: #0284c7; }
-.group-icon.home { background: #dcfce7 0%; color: #15803d; }
-.group-icon.couple { background: #fae8ff 0%; color: #a21caf; }
+/* Icon: one neutral treatment for every group type (no rainbow tints) */
+.group-icon { color: var(--primary); }
 
 .group-badge {
   font-size: clamp(12px, 1.5vw, 10px);
@@ -270,7 +270,7 @@
   align-items: center;
   justify-content: center;
   color: var(--muted);
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   border: 1px solid var(--border);
   cursor: pointer;
   flex-shrink: 0;
@@ -280,10 +280,14 @@
 .group-card:hover .arrow-btn {
   background: var(--primary);
   border-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
   transform: translateX(4px);
 }
 
 /* Responsive adjustments omitted for brevity, use your existing media queries at the bottom here! */
-/* Group cards are links now: keep the card look. */
-a.group-card { display: block; color: inherit; text-decoration: none; }
+
+/* Phones: cards size to their content (this follows the base card rule so it wins). */
+@media (max-width: 640px) {
+  .group-card { min-height: auto; }
+  .group-card-header { margin-bottom: 12px; }
+}

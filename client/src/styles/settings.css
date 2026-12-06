@@ -44,7 +44,7 @@
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s ease-out;
 }
 
 /* ITEMS INSIDE CARDS */
@@ -101,7 +101,7 @@
   font-family: inherit;
   color: var(--text);
   background-color: var(--bg);
-  transition: all 0.2s ease;
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
 }
 
 @media (min-width: 480px) {
@@ -116,7 +116,7 @@
 .settings-select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(31, 107, 82, 0.1);
+  box-shadow: var(--focus-ring);
   background-color: var(--card);
 }
 
@@ -142,19 +142,19 @@
   width: 100%;
   padding: clamp(14px, 3vw, 16px);
   background-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
   border: none;
   border-radius: 16px;
   font-size: clamp(15px, 2vw, 16px);
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(31, 107, 82, 0.25);
+  transition: opacity 0.15s ease-out, transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+  box-shadow: none;
 }
 
 .save-button-large:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(31, 107, 82, 0.35);
+  box-shadow: none;
   opacity: 0.95;
 }
 
@@ -179,14 +179,14 @@
 .logout-button-large {
   width: 100%;
   padding: clamp(14px, 3vw, 16px);
-  background-color: rgba(239, 68, 68, 0.08); /* Soft red background instead of transparent */
+  background-color: color-mix(in srgb, var(--expense) 8%, transparent); /* Soft red background instead of transparent */
   color: var(--danger);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid color-mix(in srgb, var(--expense) 20%, transparent);
   border-radius: 16px;
   font-size: clamp(15px, 2vw, 16px);
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease-out, transform 0.2s cubic-bezier(0.2, 0, 0, 1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -199,7 +199,7 @@
 }
 
 .logout-button-large:hover {
-  background-color: rgba(239, 68, 68, 0.15);
+  background-color: color-mix(in srgb, var(--expense) 15%, transparent);
   transform: translateY(-1px);
 }
 
@@ -219,15 +219,15 @@
 }
 
 .settings-message.success {
-  background-color: rgba(34, 197, 94, 0.1);
+  background-color: color-mix(in srgb, var(--income) 10%, transparent);
   color: var(--success);
-  border: 1px solid rgba(34, 197, 94, 0.2);
+  border: 1px solid color-mix(in srgb, var(--income) 20%, transparent);
 }
 
 .settings-message.error {
-  background-color: rgba(239, 68, 68, 0.1);
+  background-color: color-mix(in srgb, var(--expense) 10%, transparent);
   color: var(--danger);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid color-mix(in srgb, var(--expense) 20%, transparent);
 }
 
 /* ANIMATIONS */
