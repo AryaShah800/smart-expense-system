@@ -77,7 +77,7 @@
   padding: 1rem;
   max-height: 70vh;
   overflow-y: auto;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-pop);
   border-top: 1px solid var(--border); /* Better depth in dark mode */
 }
 .notification-panel-header {
@@ -123,7 +123,7 @@
   background: var(--bg); /* Theme aware */
 }
 .notification-panel-item.unread {
-  background: rgba(31, 107, 82, 0.05); /* Theme aware */
+  background: color-mix(in srgb, var(--primary) 5%, transparent); /* Theme aware */
   border-color: var(--primary); /* Theme aware */
 }
 .notification-panel-message {
@@ -185,7 +185,7 @@
 
 .mobile-header-logo .logo-badge {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   font-weight: 800;
   font-size: 0.875rem;
   width: 34px;
@@ -194,7 +194,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(31, 107, 82, 0.35);
+  box-shadow: none;
 }
 
 .mobile-header-title {
@@ -233,7 +233,7 @@
   text-decoration: none;
   font-size: 1.1rem;
   -webkit-tap-highlight-color: transparent;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out, transform 0.12s ease-out;
 }
 
 .mobile-header-icon-btn:active {
@@ -254,7 +254,7 @@
   padding: 0 4px;
   border-radius: 9999px;
   background: var(--danger);
-  color: white;
+  color: var(--on-primary);
   font-size: max(12px, 0.75rem);
   font-weight: 800;
   display: flex;
@@ -273,7 +273,7 @@
   background: var(--card);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: none;
   border-top: 1px solid var(--border);
   z-index: 50;
   display: flex;
@@ -296,23 +296,40 @@
   padding: 4px 6px;
   text-decoration: none;
   color: var(--muted);
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.15s ease-out;
   -webkit-tap-highlight-color: transparent;
   border-radius: 12px;
 }
 
 .bottom-nav-item.active {
   color: var(--primary);
-  background: rgba(31, 107, 82, 0.08);
 }
 
+.bottom-nav-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Icon slot: the active pill glides between slots (layoutId). */
 .bottom-nav-icon {
-  font-size: 1.25rem;
-  transition: transform 0.2s;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 1.75rem;
+  isolation: isolate;
 }
 
-.bottom-nav-item.active .bottom-nav-icon {
-  transform: scale(1.1);
+.bottom-nav-pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--primary-soft);
+}
+
+.bottom-nav-glyph {
+  display: inline-flex;
 }
 
 .bottom-nav-label {
@@ -327,28 +344,18 @@
   margin-top: -1.25rem;
   border-radius: 50%;
   background: var(--primary);
-  color: white;
-  box-shadow: 0 6px 16px rgba(31, 107, 82, 0.4);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-pop);
   display: flex;
   align-items: center;
   justify-content: center;
   border: 4px solid var(--card);
 }
 
-.bottom-nav-center.active-center {
-  background: var(--primary);
-  transform: scale(1.05);
-}
-
 .bottom-nav-center .bottom-nav-center-icon {
-  font-size: 1.6rem;
-  font-weight: 800;
+  display: inline-flex;
   line-height: 1;
-  color: white;
-}
-
-.bottom-nav-center:active {
-  transform: scale(0.92);
+  color: var(--on-primary);
 }
 
 /* ===== MOBILE DASHBOARD (compact layout, only below md) ===== */
@@ -369,16 +376,16 @@
   background: var(--primary);
   border-radius: 0.875rem;
   padding: 1.25rem;
-  box-shadow: 0 4px 12px rgba(31, 107, 82, 0.3);
+  box-shadow: none;
 }
-.dashboard-mobile .summary-mobile-balance span {
+.dashboard-mobile .summary-mobile-balance > span {
   font-size: max(12px, 0.75rem);
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8); /* Ensures visibility */
+  color: color-mix(in srgb, var(--on-primary) 80%, transparent);
 }
 .dashboard-mobile .summary-mobile-balance strong {
   font-size: 1.75rem;
-  color: white; /* Ensures visibility */
+  color: var(--on-primary);
   font-weight: 800;
   display: block;
   margin-top: 0.25rem;
@@ -395,7 +402,7 @@
   padding: 1rem;
   box-shadow: var(--shadow); /* Theme aware */
 }
-.dashboard-mobile .summary-mobile-card span {
+.dashboard-mobile .summary-mobile-card > span {
   font-size: max(12px, 0.75rem);
   font-weight: 500;
   color: var(--muted); /* Theme aware */
@@ -417,16 +424,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+  box-shadow: none;
 }
-.dashboard-mobile .projection-mobile-card span {
+.dashboard-mobile .projection-mobile-card > span {
   font-size: max(12px, 0.75rem);
-  color: rgba(255,255,255,0.8);
+  color: color-mix(in srgb, var(--on-primary) 80%, transparent);
   font-weight: 600;
 }
 .dashboard-mobile .projection-mobile-card strong {
   font-size: 1.25rem;
-  color: white;
+  color: var(--on-primary);
   font-weight: 700;
   margin-top: 0;
   display: block;
@@ -448,31 +455,28 @@
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  transition: all 0.2s;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+  box-shadow: var(--shadow-xs);
 }
 
 .quick-action-pill.expense {
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--expense) 10%, transparent);
   color: var(--danger);
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  border: 1px solid color-mix(in srgb, var(--expense) 25%, transparent);
 }
 
 .quick-action-pill.income {
-  background: rgba(34, 197, 94, 0.1);
+  background: color-mix(in srgb, var(--income) 10%, transparent);
   color: var(--success-text);
-  border: 1px solid rgba(34, 197, 94, 0.25);
+  border: 1px solid color-mix(in srgb, var(--income) 25%, transparent);
 }
 
 .quick-action-pill.recurring {
-  background: rgba(31, 107, 82, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary);
-  border: 1px solid rgba(31, 107, 82, 0.25);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
-.quick-action-pill:active {
-  transform: scale(0.97);
-}
 
 .dashboard-mobile .chart-card-mobile {
   background: var(--card); /* Theme aware */
@@ -509,8 +513,8 @@
   font-weight: 700;
   font-size: 0.875rem;
 }
-.dashboard-mobile .recent-item-mobile .icon.income { background: rgba(34, 197, 94, 0.1); color: var(--success); }
-.dashboard-mobile .recent-item-mobile .icon.expense { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+.dashboard-mobile .recent-item-mobile .icon.income { background: color-mix(in srgb, var(--income) 10%, transparent); color: var(--success); }
+.dashboard-mobile .recent-item-mobile .icon.expense { background: color-mix(in srgb, var(--expense) 10%, transparent); color: var(--danger); }
 .dashboard-mobile .recent-item-mobile .amount { font-weight: 700; font-size: 0.875rem; }
 .dashboard-mobile .recent-item-mobile .amount.income { color: var(--success); }
 .dashboard-mobile .recent-item-mobile .amount.expense { color: var(--danger); }
@@ -533,9 +537,9 @@
   top: 0.6rem;
   right: 0.75rem;
   z-index: 50;
-  background: rgba(239, 68, 68, 0.1); /* Theme aware */
+  background: color-mix(in srgb, var(--expense) 10%, transparent); /* Theme aware */
   color: var(--danger);
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid color-mix(in srgb, var(--expense) 20%, transparent);
   border-radius: 50%;
   width: 2.25rem;
   height: 2.25rem;
@@ -544,11 +548,67 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  box-shadow: var(--shadow-xs);
   -webkit-tap-highlight-color: transparent;
 }
 
 .mobile-logout-btn:active {
-  background: rgba(239, 68, 68, 0.2);
+  background: color-mix(in srgb, var(--expense) 20%, transparent);
   transform: scale(0.95);
 }
+
+/* ===== Dashboard mobile: classes that replaced inline styles ===== */
+.summary-mobile-stack,
+.dashboard-mobile-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.range-dropdown.range-dropdown-compact {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  font-size: 0.875rem;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.btn-export.btn-export-compact {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+.recent-mobile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.recent-mobile-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.recent-mobile-header .view-all-link { font-size: 0.8rem; }
+
+.recent-mobile-text { flex: 1; min-width: 0; }
+.recent-mobile-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+.recent-mobile-desc {
+  font-size: 0.75rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.recent-mobile-meta { text-align: right; }
+.recent-mobile-date { font-size: 0.7rem; color: var(--muted); }
+
+.empty-dashboard-mobile { text-align: center; padding: 1.5rem; }
+.empty-dashboard-mobile .empty-icon { margin-bottom: 0.5rem; }
+.empty-dashboard-mobile h3 { margin: 0 0 0.25rem; font-size: 1rem; color: var(--text); }
+.empty-dashboard-mobile p { font-size: 0.875rem; color: var(--muted); margin-bottom: 1rem; }
+.empty-dashboard-mobile .cta-button { padding: 0.5rem 1rem; border-radius: 0.75rem; font-size: 0.875rem; }

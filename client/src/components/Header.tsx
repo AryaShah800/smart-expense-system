@@ -4,7 +4,8 @@ import { useAuth } from "../hooks/useAuth";
 import NotificationPanel from "./NotificationPanel";
 import { useAppDispatch, useAppSelector, selectNotifications, selectUnreadCount } from "../store/hooks";
 import { markAllRead } from "../store/notificationsSlice";
-import { Bell, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
+import NudgeBell from "./ui/NudgeBell";
 
 const routeTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
@@ -68,14 +69,16 @@ export default function Header() {
                 type="button"
                 onClick={handleBellClick}
                 className="mobile-header-icon-btn"
-                aria-label="Notifications"
+                aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+                aria-expanded={showPanel}
               >
-                <span className="mobile-header-bell-icon"><Bell size={18} aria-hidden="true" /></span>
-                {unreadCount > 0 && (
-                  <span className="mobile-header-badge">
-                    {unreadCount > 9 ? "9+" : unreadCount}
-                  </span>
-                )}
+                <span className="mobile-header-bell-icon">
+                  <NudgeBell
+                    count={unreadCount}
+                    badgeClassName="mobile-header-badge"
+                    badgeText={unreadCount > 9 ? "9+" : String(unreadCount)}
+                  />
+                </span>
               </button>
 
               <Link

@@ -4,7 +4,19 @@ import { useAuth } from "../hooks/useAuth";
 import { useAppDispatch, useAppSelector, selectNotifications, selectUnreadCount } from "../store/hooks";
 import { markAllRead } from "../store/notificationsSlice";
 import "../styles/navbar.css";
-import { Menu, Bell, Settings } from "lucide-react";
+import { Menu, Settings } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import NudgeBell from "./ui/NudgeBell";
+import { smooth, snappy } from "../lib/motion";
+
+const NAV_LINKS = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/add-transaction", label: "Add" },
+  { to: "/expenses", label: "Expenses" },
+  { to: "/recurring", label: "Recurring" },
+  { to: "/budgets", label: "Budgets" },
+  { to: "/groups", label: "Groups", matchPrefix: true },
+];
 
 function Navbar() {
   const location = useLocation();
@@ -55,12 +67,23 @@ function Navbar() {
         {user ? (
           <>
             <div className={`nav-links ${mobileMenuOpen ? 'active' : ''}`}>
-              <Link to="/dashboard" className={location.pathname === "/dashboard" ? "active" : ""} onClick={closeMobileMenu}>Dashboard</Link>
-              <Link to="/add-transaction" className={location.pathname === "/add-transaction" ? "active" : ""} onClick={closeMobileMenu}>Add</Link>
-              <Link to="/expenses" className={location.pathname === "/expenses" ? "active" : ""} onClick={closeMobileMenu}>Expenses</Link>
-              <Link to="/recurring" className={location.pathname === "/recurring" ? "active" : ""} onClick={closeMobileMenu}>Recurring</Link>
-              <Link to="/budgets" className={location.pathname === "/budgets" ? "active" : ""} onClick={closeMobileMenu}>Budgets</Link>
-              <Link to="/groups" className={location.pathname.startsWith("/groups") ? "active" : ""} onClick={closeMobileMenu}>Groups</Link>
+              {NAV_LINKS.map(({ to, label, matchPrefix }) => {
+                const active = matchPrefix ? location.pathname.startsWith(to) : location.pathname === to;
+                return (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={active ? "active" : ""}
+                    aria-current={active ? "page" : undefined}
+                    onClick={closeMobileMenu}
+                  >
+                    {active && (
+                      <motion.span layoutId="nav-pill" className="nav-pill" transition={snappy} aria-hidden="true" />
+                    )}
+                    <span className="nav-link-label">{label}</span>
+                  </Link>
+                );
+              })}
             </div>
 
             <button
@@ -80,33 +103,45 @@ function Navbar() {
                   aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
                   aria-expanded={showDropdown}
                 >
-                  <Bell size={18} aria-hidden="true" />
-                  {unreadCount > 0 && <span className="notification-badge">{unreadCount}</span>}
+                  <NudgeBell count={unreadCount} badgeClassName="notification-badge" />
                 </button>
 
-                {showDropdown && (
-                  <div className="notification-dropdown">
-                    <div className="dropdown-header">Notifications</div>
-                    <div className="dropdown-list">
-                      {notifications.length === 0 ? (
-                        <div className="empty-state">No new notifications</div>
-                      ) : (
-                        notifications.map((n) => (
-                          <div key={n._id} className={`dropdown-item ${n.isRead ? 'read' : 'unread'}`}>
-                            {n.message}
-                            <span className="notification-time">
-                              {new Date(n.createdAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  </div>
-                )}
+                <AnimatePresence>
+                  {showDropdown && (
+                    <motion.div
+                      key="notification-dropdown"
+                      className="notification-dropdown"
+                      style={{ originX: 1, originY: 0 }}
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1, transition: smooth }}
+                      exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
+                    >
+                      <div className="dropdown-header">Notifications</div>
+                      <div className="dropdown-list">
+                        {notifications.length === 0 ? (
+                          <div className="empty-state">No new notifications</div>
+                        ) : (
+                          notifications.map((n) => (
+                            <div key={n._id} className={`dropdown-item ${n.isRead ? 'read' : 'unread'}`}>
+                              {n.message}
+                              <span className="notification-time">
+                                {new Date(n.createdAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Swap the logout button for a link to the new settings page */}
-              <Link to="/settings" className="nav-auth-link" style={{ marginLeft: '15px' }}>
+              <Link
+                to="/settings"
+                className={`nav-auth-link nav-settings-link ${location.pathname === "/settings" ? "active" : ""}`}
+                aria-current={location.pathname === "/settings" ? "page" : undefined}
+              >
                 <Settings size={16} aria-hidden="true" /> Settings
               </Link>
             </div>
