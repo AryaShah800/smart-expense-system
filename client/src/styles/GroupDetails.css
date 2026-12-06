@@ -69,7 +69,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
 }
 
 .btn-copy:hover {
@@ -78,19 +78,19 @@
 }
 
 .btn-delete {
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--expense) 10%, transparent);
   color: var(--danger);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border: 1px solid color-mix(in srgb, var(--expense) 30%, transparent);
   padding: 8px 16px;
   border-radius: 10px;
   font-weight: 600;
   cursor: pointer;
   font-size: 14px;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out;
 }
 
 .btn-delete:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: color-mix(in srgb, var(--expense) 20%, transparent);
 }
 
 /* ACTION BAR */
@@ -115,23 +115,25 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: all 0.2s;
+  transition: opacity 0.15s ease-out;
   box-shadow: var(--shadow);
 }
 
 .action-btn:hover {
-  transform: translateY(-2px);
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .btn-add-expense {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 
+/* Secondary action beside the solid "Add Expense": one accent fill per bar. */
 .btn-settle-up {
-  background: var(--success);
-  color: white;
+  background: var(--card);
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow: var(--shadow-xs);
 }
 
 /* SUMMARY BANNER */
@@ -186,14 +188,14 @@
   margin-bottom: 12px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
-  transition: transform 0.2s;
+  transition: border-color 0.15s ease-out;
   flex-wrap: wrap;
   gap: 8px;
 }
 
+/* Rows aren't clickable; hover only sharpens the edge (motion handles enter/leave). */
 .expense-item:hover {
-  transform: translateX(4px);
-  border-color: var(--primary);
+  border-color: var(--border-strong);
 }
 
 .expense-desc {
@@ -218,6 +220,8 @@
   font-weight: 700;
 }
 
+.balance-amount { font-variant-numeric: tabular-nums; }
+
 .btn-trash {
   background: none;
   border: none;
@@ -226,11 +230,11 @@
   color: var(--muted);
   padding: 8px;
   border-radius: 8px;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
 
 .btn-trash:hover {
-  background: rgba(239, 68, 68, 0.1);
+  background: color-mix(in srgb, var(--expense) 10%, transparent);
   color: var(--danger);
 }
 
@@ -292,16 +296,31 @@
 
 .btn-pay {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   border: none;
   padding: 6px 12px;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: opacity 0.15s ease-out;
 }
 
 .btn-pay:hover {
   opacity: 0.9;
+}
+
+/* Classes that replaced inline styles */
+.group-details-status {
+  padding: 30px;
+  color: var(--text);
+}
+
+.section-label.section-label-spaced {
+  margin-top: 32px;
+}
+
+/* Summary sentence cross-fades in place; keep its line from collapsing between sentences. */
+.summary-banner h3 {
+  min-height: 1.3em;
 }

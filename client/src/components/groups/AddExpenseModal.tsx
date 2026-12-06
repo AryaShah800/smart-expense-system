@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import api, { apiErrorMessage } from "../../api/axios";
 import toast from "react-hot-toast";
@@ -6,7 +6,9 @@ import Modal from "../Modal";
 import { getCurrencySymbol } from "../../utils/currencyFormatter";
 import { useGroupCategories } from "../../hooks/queries";
 import type { MemberSummary, SplitType } from "../../types/models";
-import { Check } from "lucide-react";
+import SegmentedTabs, { type SegmentedOption } from "../ui/SegmentedTabs";
+import { PressableButton } from "../ui/Pressable";
+import SplitMemberRow from "./SplitMemberRow";
 
 interface AddExpenseModalProps {
   groupId: string;
@@ -144,6 +146,13 @@ function AddExpenseModal({ groupId, groupMembers, onClose, onAdded }: AddExpense
     }
   };
 
+  const currencySymbol = getCurrencySymbol(currentUser?.currency);
+  const splitOptions: SegmentedOption<SplitType>[] = [
+    { value: "equal", label: "Equally" },
+    { value: "exact", label: `${currencySymbol} Exact` },
+    { value: "percentage", label: "% Percent" },
+  ];
+
   return (
     <Modal
       isOpen
@@ -166,11 +175,11 @@ function AddExpenseModal({ groupId, groupMembers, onClose, onAdded }: AddExpense
         <div className="amount-section">
           <label className="input-label-center" htmlFor="addexpensemodal-total-amount">Total Amount</label>
             <div className="amount-display-wrapper">
-            <span className="currency-symbol-big">{getCurrencySymbol(currentUser?.currency)}</span>
+            <span className="currency-symbol-big">{currencySymbol}</span>
             <input
               id="addexpensemodal-total-amount"
               type="number"
-              className="amount-input-big"
+              className="amount-input-big num"
               placeholder="0"
               value={amount}
               min="0.01"
@@ -235,96 +244,42 @@ function AddExpenseModal({ groupId, groupMembers, onClose, onAdded }: AddExpense
 
         {/* 3. SPLIT TYPE TABS */}
         <div className="split-type-section">
-          <label>Split Method</label>
-          <div className="split-tabs">
-            <button
-              type="button"
-              className={`split-tab ${splitType === 'equal' ? 'active' : ''}`}
-              onClick={() => setSplitType('equal')}
-            >
-              = Equally
-            </button>
-            <button
-              type="button"
-              className={`split-tab ${splitType === 'exact' ? 'active' : ''}`}
-              onClick={() => setSplitType('exact')}
-            >
-              {getCurrencySymbol(currentUser?.currency)} Exact
-            </button>
-            <button
-              type="button"
-              className={`split-tab ${splitType === 'percentage' ? 'active' : ''}`}
-              onClick={() => setSplitType('percentage')}
-            >
-              % Percent
-            </button>
-          </div>
+          <span className="modal-section-label">Split Method</span>
+          <SegmentedTabs
+            options={splitOptions}
+            value={splitType}
+            onChange={setSplitType}
+            layoutId="add-expense-split-pill"
+            ariaLabel="Split method"
+            className="split-method-tabs"
+          />
         </div>
 
         {/* 4. MEMBER SELECTION LIST */}
         <div className="members-section">
-          <label>Split With</label>
+          <span className="modal-section-label">Split With</span>
           <div className="members-list-scroll">
             <div className="split-member-list">
-              {groupMembers?.map((member) => {
-                const isSelected = involvedUsers.includes(member._id) && splitType === 'equal';
-                return (
-                  <div
-                    key={member._id}
-                    className={`split-member-item ${isSelected ? 'selected' : ''}`}
-                    onClick={() => splitType === 'equal' && toggleInvolvedUser(member._id)}
-                    // In an equal split each row is a checkbox: focusable and toggled with Space or Enter.
-                    {...(splitType === 'equal' && {
-                      role: 'checkbox',
-                      'aria-checked': isSelected,
-                      'aria-label': member.username,
-                      tabIndex: 0,
-                      onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
-                        if (e.key === ' ' || e.key === 'Enter') {
-                          e.preventDefault();
-                          toggleInvolvedUser(member._id);
-                        }
-                      },
-                    })}
-                  >
-                    <div className="split-member-info">
-                      <div className="split-member-avatar">{(member.username || '?').charAt(0)}</div>
-                      <span className="split-member-name">{member.username}</span>
-                    </div>
-
-                    {/* Contextual Action Area */}
-                    <div onClick={(e) => e.stopPropagation()}>
-                      {splitType === "equal" ? (
-                        isSelected && <span className="check-icon"><Check size={14} aria-hidden="true" /></span>
-                      ) : (
-                        <div className="split-input-container">
-                          <input
-                            type="number"
-                            className="split-value-input"
-                            aria-label={`${member.username} ${splitType === 'percentage' ? 'percent' : 'amount'}`}
-                            placeholder="0"
-                            min="0"
-                            step="0.01"
-                            onKeyDown={(e) => ["-", "+", "e", "E"].includes(e.key) && e.preventDefault()}
-                            value={customSplits.find(s => s.userId === member._id)?.value || ""}
-                            onChange={(e) => handleCustomSplitChange(member._id, e.target.value)}
-                            onWheel={(e) => e.currentTarget.blur()}
-                          />
-                          <span className="unit-label">{splitType === 'percentage' ? '%' : getCurrencySymbol(currentUser?.currency)}</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              {groupMembers?.map((member) => (
+                <SplitMemberRow
+                  key={member._id}
+                  member={member}
+                  splitType={splitType}
+                  selected={involvedUsers.includes(member._id)}
+                  onToggle={() => toggleInvolvedUser(member._id)}
+                  value={customSplits.find((s) => s.userId === member._id)?.value || ""}
+                  onValueChange={(value) => handleCustomSplitChange(member._id, value)}
+                  currencySymbol={currencySymbol}
+                />
+              ))}
             </div>
           </div>
         </div>
 
         <div className="modal-footer">
-          <button type="submit" className="primary-submit-btn" disabled={loading}>
+          <PressableButton type="submit" className="primary-submit-btn" disabled={loading}>
             {loading ? "Adding Expense..." : "Add Expense"}
-          </button>
+          </PressableButton>
         </div>
 
       </form>

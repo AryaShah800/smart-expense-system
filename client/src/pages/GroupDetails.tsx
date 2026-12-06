@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
@@ -7,18 +8,20 @@ import DataErrorState from "../components/DataErrorState";
 import { queryKeys } from "../api/queryClient";
 import { useGroupDetails } from "../hooks/queries";
 import { summarizeBalance } from "../utils/splitSummary";
-import { useAuth } from "../hooks/useAuth"; // 🔥 Added Context
+import { useAuth } from "../hooks/useAuth";
 import AddExpenseModal from "../components/groups/AddExpenseModal";
 import SettleUpModal from "../components/groups/SettleUpModal";
 import InviteMemberModal from "../components/groups/InviteMemberModal";
+import BalancesPanel from "../components/groups/BalancesPanel";
+import GroupExpenseList from "../components/groups/GroupExpenseList";
+import { PressableButton } from "../components/ui/Pressable";
 import "../styles/GroupDetails.css";
-import formatCurrency from "../utils/currencyFormatter"; // 🔥 Removed getCurrencySymbol
-import { ClipboardList, HandCoins, Trash2 } from "lucide-react";
+import { ClipboardList, HandCoins } from "lucide-react";
 
 function GroupDetails() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth(); // Instantly get the logged-in user & currency
+  const { user } = useAuth();
 
   const detailsQuery = useGroupDetails(id);
   const queryClient = useQueryClient();
@@ -70,7 +73,7 @@ function GroupDetails() {
     setTimeout(() => setCopySuccess(""), 2000);
   };
 
-  if (loading) return <div style={{ padding: 30, color: 'var(--text)' }}>Loading...</div>;
+  if (loading) return <div className="group-details-status">Loading...</div>;
   if (!group && detailsQuery.error) {
     // 403/404 really mean "no such group for you"; anything else (offline, 500) is retryable, not "not found".
     const status = axios.isAxiosError(detailsQuery.error) ? detailsQuery.error.response?.status : undefined;
@@ -84,9 +87,8 @@ function GroupDetails() {
       );
     }
   }
-  if (!group) return <div style={{ padding: 30, color: 'var(--text)' }}>Group not found</div>;
+  if (!group) return <div className="group-details-status">Group not found</div>;
 
-  // 🔥 Fixed the deeply nested user reference bug
   const isAdmin = user?._id === group.adminId?._id;
   const myId = user?._id;
 
@@ -107,6 +109,7 @@ function GroupDetails() {
             <span className="meta-divider">|</span>
 
             <button
+              type="button"
               className="btn-link"
               onClick={() => setShowInviteModal(true)}
             >
@@ -116,11 +119,12 @@ function GroupDetails() {
             <span className="meta-divider">|</span>
 
             <button
+              type="button"
               className="btn-copy"
               onClick={copyJoinCode}
               title="Copy Invite Code to share"
             >
-              <ClipboardList size={16} aria-hidden="true" />
+              <ClipboardList size={16} strokeWidth={1.75} aria-hidden="true" />
               {copySuccess || (group.joinCode ? `Code: ${group.joinCode}` : "Copy ID")}
             </button>
           </div>
@@ -128,6 +132,7 @@ function GroupDetails() {
 
         {isAdmin && (
           <button
+            type="button"
             className="btn-delete"
             onClick={handleDeleteGroup}
           >
@@ -138,130 +143,89 @@ function GroupDetails() {
 
       {/* ACTION BAR */}
       <div className="action-bar">
-        <button
-          className="action-btn btn-add-expense"
-          onClick={() => setShowAddModal(true)}
-        >
-          <span>+</span> Add Expense
-        </button>
+        <PressableButton className="action-btn btn-add-expense" onClick={() => setShowAddModal(true)}>
+          <span aria-hidden="true">+</span> Add Expense
+        </PressableButton>
 
-        <button
-          className="action-btn btn-settle-up"
-          onClick={() => setShowSettleModal(true)}
-        >
-          {/* 🔥 Removed hardcoded currency symbol requirement */}
-          <HandCoins size={16} aria-hidden="true" /> Settle up
-        </button>
+        <PressableButton className="action-btn btn-settle-up" onClick={() => setShowSettleModal(true)}>
+          <HandCoins size={16} strokeWidth={1.75} aria-hidden="true" /> Settle up
+        </PressableButton>
       </div>
 
       {/* SUMMARY CARD */}
-      <div className="summary-banner">
-        <h3>{summaryText}</h3>
+      {/* SUMMARY: the sentence cross-fades when a payment changes it */}
+      <div className="summary-banner" aria-live="polite">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.h3
+            key={summaryText}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
+          >
+            {summaryText}
+          </motion.h3>
+        </AnimatePresence>
       </div>
 
       {/* MAIN CONTENT GRID */}
       <div className="details-grid">
 
-        {/* LEFT COLUMN: EXPENSES LIST */}
-        <div className="expenses-column">
-          <h3 className="section-label">Recent Expenses</h3>
-          {expenses.length === 0 ? (
-            <p className="empty-text">No expenses yet.</p>
-          ) : (
-            expenses.map((exp) => (
-              <div key={exp._id} className="expense-item">
-                <div className="expense-info">
-                  <div className="expense-desc">{exp.description}</div>
-                  <div className="expense-meta">
-                    <span className="user-highlight">
-                      {/* 🔥 Fixed deeply nested user reference bug here too */}
-                      {exp.paidBy?.username === user?.username ? "You" : exp.paidBy?.username}
-                    </span> paid <span className="amount-highlight">{formatCurrency(exp.amount, user?.currency)}</span>
-                  </div>
-                </div>
+        <GroupExpenseList
+          expenses={expenses}
+          myId={myId}
+          myUsername={user?.username}
+          isAdmin={isAdmin}
+          currency={user?.currency}
+          onDelete={handleDeleteExpense}
+        />
 
-                <div className="expense-actions">
-                  {(isAdmin || exp.paidBy?._id === myId) && (
-                    <button
-                      className="btn-trash"
-                      onClick={() => handleDeleteExpense(exp._id)}
-                      title="Delete Expense"
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* RIGHT COLUMN: BALANCES & SETTLEMENTS */}
-        <div className="balances-column">
-          <h3 className="section-label">Balances</h3>
-          <div className="balances-card">
-            {splits?.balances?.map((b, index) => (
-              <div key={index} className="balance-row">
-                <span className="balance-user">{b.userId === myId ? <strong>You</strong> : b.username}</span>
-                <span className={`balance-amount ${b.balance > 0.01 ? "pos" : b.balance < -0.01 ? "neg" : "settled"}`}>
-                  {b.balance > 0.01 ? `+${formatCurrency(b.balance, user?.currency)}` : b.balance < -0.01 ? `-${formatCurrency(Math.abs(b.balance), user?.currency)}` : "Settled"}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <h3 className="section-label" style={{ marginTop: "32px" }}>Suggested Settlements</h3>
-          {!splits?.settlements || splits.settlements.length === 0 ? (
-            <p className="empty-text">No settlements needed.</p>
-          ) : (
-            splits.settlements.map((s, index) => {
-              const isMyDebt = s.from === user?.username;
-              return (
-                <div key={index} className="settlement-card">
-                  <div className="settlement-text">
-                    <strong>{s.from === user?.username ? "You" : s.from}</strong> pays <strong>{s.to === user?.username ? "you" : s.to}</strong> <span className="settlement-amount">{formatCurrency(s.amount, user?.currency)}</span>
-                  </div>
-
-                  {isMyDebt && (
-                    <button
-                      className="btn-pay"
-                      onClick={() => setShowSettleModal(true)}
-                    >
-                      Pay Now
-                    </button>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
+        <BalancesPanel
+          balances={splits?.balances ?? []}
+          settlements={splits?.settlements ?? []}
+          myId={myId}
+          myUsername={user?.username}
+          currency={user?.currency}
+          onPay={() => setShowSettleModal(true)}
+        />
       </div>
 
-      {showAddModal && (
-        <AddExpenseModal
-          groupId={id}
-          groupMembers={group.members}
-          onClose={() => setShowAddModal(false)}
-          onAdded={fetchData}
-        />
-      )}
+      {/* AnimatePresence keeps the modal mounted while it animates out */}
+      <AnimatePresence>
+        {showAddModal && (
+          <AddExpenseModal
+            key="AddExpenseModal"
+            groupId={id}
+            groupMembers={group.members}
+            onClose={() => setShowAddModal(false)}
+            onAdded={fetchData}
+          />
+        )}
+      </AnimatePresence>
 
-      {showSettleModal && (
-        <SettleUpModal
-          groupId={id}
-          groupMembers={group.members.filter(m => m._id !== user?._id)} // 🔥 Fixed member filtering bug
-          onClose={() => setShowSettleModal(false)}
-          onSettled={fetchData}
-        />
-      )}
+      {/* AnimatePresence keeps the modal mounted while it animates out */}
+      <AnimatePresence>
+        {showSettleModal && (
+          <SettleUpModal
+            key="SettleUpModal"
+            groupId={id}
+            groupMembers={group.members.filter((m) => m._id !== user?._id)}
+            onClose={() => setShowSettleModal(false)}
+            onSettled={fetchData}
+          />
+        )}
+      </AnimatePresence>
 
-      {showInviteModal && (
-        <InviteMemberModal
-          groupId={id}
-          onClose={() => setShowInviteModal(false)}
-          onInvited={fetchData}
-        />
-      )}
+      {/* AnimatePresence keeps the modal mounted while it animates out */}
+      <AnimatePresence>
+        {showInviteModal && (
+          <InviteMemberModal
+            key="InviteMemberModal"
+            groupId={id}
+            onClose={() => setShowInviteModal(false)}
+            onInvited={fetchData}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
